@@ -1,0 +1,54 @@
+<resources>
+    <string name="m3_planner">Journey Planner</string>
+    <string name="m3_map">Campus Map</string>
+    <string name="m3_from">From (Boarding Stop)</string>
+    <string name="m3_to">To (Destination)</string>
+    <string name="m3_swap">Swap boarding stop and destination</string>
+    <string name="m3_find">Find Journey</string>
+    <string name="m3_suggested">Suggested Journey</string>
+    <string name="m3_boarding">Boarding Time</string>
+    <string name="m3_arrival">Arrival Time</string>
+    <string name="m3_duration">Duration</string>
+    <string name="m3_reminder">Set Reminder</string>
+    <string name="m3_view_map">View on Map</string>
+    <string name="m3_map_journey">%1$s → %2$s\nBoarding: teal circle · Destination: purple square\nEstimated from timetable — Not live GPS</string>
+    <string name="m3_timetable">View Timetable</string>
+    <string name="m3_mapcaption">UTAR Kampar Campus · Campus layout</string>
+    <string name="m3_stops">Scheduled buggy stops</string>
+    <string name="m3_stop_details">Approximate buggy pick-up location. Locations have not been officially verified.</string>
+    <string name="m3_info">October 2026 teaching weeks · 12 Oct–31 Dec, Monday–Friday. Service stops during rain. Times may change and arrivals may vary.</string>
+    <string name="m3_choose">Choose your stops to find the next scheduled journey today.</string>
+    <string name="m3_same">Choose two different stops.</string>
+    <string name="m3_none">No remaining direct trips for these stops today.</string>
+    <string name="m3_outside">Today is outside the published schedule (12 Oct–31 Dec 2026).</string>
+    <string name="m3_weekend">No scheduled service on weekends.</string>
+    <string name="m3_minutes">%1$d minutes</string>
+    <string name="m3_trip">Suggested Journey · Trip %1$d</string>
+    <string name="m3_back">Back</string>
+    <string name="m3_change">The suggested trip has changed. Review the updated journey.</string>
+    <string name="m3_rain">Buggy service is suspended during rain.</string>
+    <string name="m3_unknown">Live rain status is unavailable.</string>
+    <style name="M3Button" parent="android:style/Widget.Material.Button">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:paddingHorizontal">14dp</item>
+        <item name="android:background">@drawable/m3_primary</item>
+        <item name="android:backgroundTint">@null</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="M3Secondary" parent="M3Button">
+        <item name="android:background">@drawable/m3_mint</item>
+        <item name="android:textColor">#0F766E</item>
+    </style>
+    <style name="M3Selector" parent="M3Button">
+        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:background">@drawable/m3_card</item>
+        <item name="android:textColor">#101B32</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+</resources>

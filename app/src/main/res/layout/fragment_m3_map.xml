@@ -1,0 +1,95 @@
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:theme="@android:style/Theme.Material.Light.NoActionBar"
+    android:background="#F8FAFC"
+    android:orientation="vertical">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="64dp"
+        android:background="#0F766E"
+        android:gravity="center_vertical">
+        <android.widget.Button
+            android:id="@+id/m3_back"
+            android:layout_width="56dp"
+            android:layout_height="48dp"
+            android:text="‹"
+            android:textSize="28sp"
+            android:textColor="#FFFFFF"
+            android:contentDescription="@string/m3_back"
+            android:background="?android:attr/selectableItemBackground" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/m3_map"
+            android:textStyle="bold"
+            android:textSize="20sp"
+            android:textColor="#FFFFFF" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/m3_mapcaption" />
+
+            <TextView
+                android:id="@+id/m3_map_journey"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:visibility="gone" />
+
+            <WebView
+                android:id="@+id/m3_plan"
+                android:layout_width="match_parent"
+                android:layout_height="300dp"
+                android:layout_marginTop="12dp"
+                android:contentDescription="@string/m3_mapcaption" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/m3_card"
+                android:padding="14dp"
+                android:layout_marginTop="16dp">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/m3_stops"
+                    android:textStyle="bold"
+                    android:drawableStart="@drawable/m3_arrival"
+                    android:drawablePadding="12dp"
+                    android:gravity="center_vertical" />
+
+                <android.widget.Button
+                    android:id="@+id/m3_stop"
+                    style="@style/M3Selector"
+                    android:drawableEnd="@drawable/m3_down" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:id="@+id/m3_stop_details"
+                    android:layout_marginTop="10dp" />
+
+                <android.widget.Button
+                    android:id="@+id/m3_timetable"
+                    style="@style/M3Button"
+                    android:text="@string/m3_timetable" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
