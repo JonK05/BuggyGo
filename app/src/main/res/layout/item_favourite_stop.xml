@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:background="@drawable/bg_favourite_card">
+
+    <!-- Stop Information -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <!-- Star Icon -->
+        <TextView
+            android:layout_width="32dp"
+            android:layout_height="wrap_content"
+            android:text="&#x2606;"
+            android:textSize="26sp"
+            android:textColor="#0F766E"/>
+
+        <!-- Stop Name -->
+        <TextView
+            android:id="@+id/tvStopName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Block B"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="#0F172A"
+            android:paddingTop="5dp"/>
+
+        <!-- Preferred Badge -->
+        <TextView
+            android:id="@+id/tvPreferredBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="PREFERRED"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:textColor="#0F766E"
+            android:visibility="gone"/>
+
+    </LinearLayout>
+
+    <!-- Stop Description -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="32dp"
+        android:layout_marginTop="4dp"
+        android:text="Saved buggy stop"
+        android:textSize="13sp"
+        android:textColor="#64748B"/>
+
+    <!-- Buttons -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:orientation="horizontal">
+
+        <!-- Set Preferred -->
+        <Button
+            android:id="@+id/btnSetPreferred"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="2"
+            android:text="Set Preferred"
+            android:background="@drawable/bg_secondary_button"
+            app:backgroundTint="@null"
+            android:textSize="12sp"
+            android:textAllCaps="false"
+            android:textStyle="bold"
+            android:textColor="#0F766E" />
+
+        <!-- Remove Stop -->
+        <Button
+            android:id="@+id/btnRemove"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_remove_btn"
+            app:backgroundTint="@null"
+            app:icon="@drawable/ic_delete"
+            app:iconSize="18dp"
+            app:iconTint="#64748B"
+            app:iconPadding="6dp"
+            app:iconGravity="textStart"
+            android:drawablePadding="8dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:layout_marginStart="8dp"
+            android:text="Remove"
+            android:textStyle="bold"
+            android:textColor="#64748B"
+            android:textSize="12sp"
+            android:textAllCaps="false"/>
+
+    </LinearLayout>
+
+</LinearLayout>

@@ -2,4 +2,10 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="primary_tel">#0f766E</color>
+    <color name="screen_background">#F8FAFC</color>
+    <color name="light_green">#ECFDF5</color>
+    <color name="dark_text">#0F172A</color>
+    <color name="grey_text">#64748B</color>
+    <color name="card_border">#CBD5E1</color>
 </resources>
