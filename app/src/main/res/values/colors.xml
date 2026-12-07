@@ -8,4 +8,14 @@
     <color name="dark_text">#0F172A</color>
     <color name="grey_text">#64748B</color>
     <color name="card_border">#CBD5E1</color>
+    <color name="bg_screen">#F7F9F8</color>
+    <color name="teal_primary">#13796B</color>
+    <color name="teal_dark">#0D5B50</color>
+    <color name="green_card_bg">#E3F9EA</color>
+    <color name="green_button_bg">#EAF9F2</color>
+    <color name="green_border">#7AC2A5</color>
+    <color name="blue_weather_bg">#DFEBFC</color>
+    <color name="blue_weather_text">#234A8A</color>
+    <color name="text_dark">#1D2926</color>
+    <color name="text_muted">#5A6B66</color>
 </resources>
