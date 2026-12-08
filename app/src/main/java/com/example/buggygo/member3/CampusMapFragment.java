@@ -12,7 +12,7 @@ import com.example.buggygo.R;
 public final class CampusMapFragment extends StopScreen {
     static final String BOARDING_STOP = "boardingStop";
     static final String DESTINATION_STOP = "destinationStop";
-    /** Implement on the parent Fragment or Activity to receive the official stop name. */
+
     public interface TimetableHost {
         void openTimetable(String stop);
     }

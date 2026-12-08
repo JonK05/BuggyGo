@@ -10,7 +10,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-/** Buggy 1, October 2026 trimester teaching weeks. Empty cells have no scheduled time. */
+
 public final class BuggySchedule {
     public static final ZoneId CAMPUS_ZONE = ZoneId.of("Asia/Kuala_Lumpur");
     public static final List<String> STOPS = Collections.unmodifiableList(Arrays.asList(
@@ -70,11 +70,7 @@ public final class BuggySchedule {
         return next(origin, destination, campusTime, TIMES);
     }
 
-    /**
-     * Accepts this trimester's timetable from another source. Row 0 is Trip 1,
-     * columns follow STOPS, and 0 means no service. Other cells are valid HHMM times.
-     * Keep the published trip order; a missing trip may have a null row.
-     */
+
     public static Journey next(String origin, String destination, LocalDateTime campusTime, int[][] tripTimes) {
         if (campusTime == null || tripTimes == null) return null;
         int from = STOPS.indexOf(origin);

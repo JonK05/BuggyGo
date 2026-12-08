@@ -10,12 +10,12 @@ import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 public final class JourneyPlannerFragment extends StopScreen {
-    /** Implement on a parent Fragment or Activity when the reminder feature is ready. */
+
     public interface ReminderHost {
         void openReminder(BuggySchedule.Journey journey);
     }
 
-    /** Optional shared weather integration. Null means current conditions are unknown. */
+
     public interface WeatherHost {
         Boolean isRainingOnCampus();
     }
@@ -93,7 +93,7 @@ public final class JourneyPlannerFragment extends StopScreen {
         selectStop(root.findViewById(R.id.m3_to), R.string.m3_to, to, stop -> setStops(from, stop));
     }
 
-    /** The weather owner may call this when its advisory changes. */
+
     public void refresh() {
         View root = getView();
         if (root == null) return;
