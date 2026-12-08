@@ -1,6 +1,11 @@
 package com.example.buggygo.member3;
 
 import android.os.Bundle;
+import android.util.Log;
+import com.example.buggygo.database.BuggyDatabase;
+import com.example.buggygo.database.BuggyTripDao;
+import com.example.buggygo.database.DatabaseSeeder;
+import java.time.format.TextStyle;
 import android.view.View;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
@@ -21,6 +26,7 @@ public final class JourneyPlannerFragment extends StopScreen {
     }
 
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH);
+    private int searchVersion;
     private String from = BuggySchedule.STOPS.get(0);
     private String to = BuggySchedule.STOPS.get(1);
     // Use the original search time when Android restores the planner after viewing the map.
@@ -41,29 +47,22 @@ public final class JourneyPlannerFragment extends StopScreen {
         bindBack(view);
         view.findViewById(R.id.m3_view_map).setOnClickListener(v -> showJourneyOnMap());
         view.findViewById(R.id.m3_swap).setOnClickListener(v -> setStops(to, from));
-        view.findViewById(R.id.m3_find).setOnClickListener(v -> {
-            searchTime = LocalDateTime.now(BuggySchedule.CAMPUS_ZONE);
-            refresh();
-        });
+        view.findViewById(R.id.m3_find).setOnClickListener(v ->
+                findJourney(LocalDateTime.now(BuggySchedule.CAMPUS_ZONE)));
         view.findViewById(R.id.m3_reminder).setOnClickListener(v -> {
-            BuggySchedule.Journey previous = suggestion;
             searchTime = LocalDateTime.now(BuggySchedule.CAMPUS_ZONE);
-            refresh();
-            ReminderHost target = host(ReminderHost.class);
-            if (previous == null || suggestion == null || target == null) return;
-            if (previous.trip == suggestion.trip && previous.date.equals(suggestion.date)) {
-                target.openReminder(suggestion);
-            } else {
-                TextView status = view.findViewById(R.id.m3_status);
-                status.setText(R.string.m3_change);
-                status.setVisibility(View.VISIBLE);
-            }
+            refresh(suggestion);
         });
         bindSelectors();
     }
 
     @Override public void onResume() {
         super.onResume();
+        refresh();
+    }
+
+    void findJourney(LocalDateTime campusTime) {
+        searchTime = campusTime;
         refresh();
     }
 
@@ -95,6 +94,11 @@ public final class JourneyPlannerFragment extends StopScreen {
 
 
     public void refresh() {
+        refresh(null);
+    }
+
+    private void refresh(BuggySchedule.Journey reminderJourney) {
+        int version = ++searchVersion;
         View root = getView();
         if (root == null) return;
         WeatherHost weather = host(WeatherHost.class);
@@ -107,13 +111,52 @@ public final class JourneyPlannerFragment extends StopScreen {
             else if (!BuggySchedule.covers(searchTime.toLocalDate())) message = R.string.m3_outside;
             else if (searchTime.getDayOfWeek().getValue() > 5) message = R.string.m3_weekend;
             else {
-                suggestion = BuggySchedule.next(from, to, searchTime);
-                message = suggestion == null ? R.string.m3_none : 0;
+                showResult(root, R.string.m3_loading, rain);
+                loadJourney(root, version, rain, reminderJourney);
+                return;
             }
         }
+        showResult(root, message, rain);
+    }
+
+    private void loadJourney(View root, int version, Boolean rain, BuggySchedule.Journey reminderJourney) {
+        BuggyDatabase database = BuggyDatabase.getInstance(root.getContext());
+        LocalDateTime time = searchTime;
+        String boarding = from;
+        String destination = to;
+        database.getQueryExecutor().execute(() -> {
+            try {
+                BuggyTripDao dao = database.buggyTripDao();
+                database.runInTransaction(() -> DatabaseSeeder.seedIfEmpty(dao));
+                String day = time.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+                int[][] times = BuggySchedule.toTripTimes(dao.getTripsForDay(day));
+                BuggySchedule.Journey result = BuggySchedule.next(boarding, destination, time, times);
+                root.post(() -> {
+                    // Ignore results from an older search or a screen that has closed.
+                    if (getView() != root || version != searchVersion) return;
+                    suggestion = result;
+                    showResult(root, result == null ? R.string.m3_none : 0, rain);
+                    if (result != null && reminderJourney != null && isResumed()) {
+                        ReminderHost target = host(ReminderHost.class);
+                        if (result.trip != reminderJourney.trip || !result.date.equals(reminderJourney.date))
+                            showResult(root, R.string.m3_change, rain);
+                        else if (target != null) target.openReminder(result);
+                    }
+                });
+            } catch (RuntimeException error) {
+                Log.e("JourneyPlanner", "Could not read the shared timetable", error);
+                root.post(() -> {
+                    if (getView() == root && version == searchVersion)
+                        showResult(root, R.string.m3_load_error, rain);
+                });
+            }
+        });
+    }
+
+    private void showResult(View root, int message, Boolean rain) {
         TextView status = root.findViewById(R.id.m3_status);
         String notice = message == 0 ? "" : getString(message);
-        if (rain == null && suggestion != null) notice = getString(R.string.m3_unknown);
+        if (message == 0 && rain == null && suggestion != null) notice = getString(R.string.m3_unknown);
         status.setText(notice);
         status.setVisibility(notice.isEmpty() ? View.GONE : View.VISIBLE);
         root.findViewById(R.id.m3_result).setVisibility(suggestion == null ? View.GONE : View.VISIBLE);

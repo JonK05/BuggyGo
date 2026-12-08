@@ -15,10 +15,12 @@
     <string name="m3_timetable">View Timetable</string>
     <string name="m3_mapcaption">UTAR Kampar Campus · Campus layout</string>
     <string name="m3_stops">Scheduled buggy stops</string>
-    <string name="m3_stop_details">Approximate buggy pick-up location. Locations have not been officially verified.</string>
+    <string name="m3_stop_details">Approximate buggy pick-up location.</string>
     <string name="m3_info">October 2026 teaching weeks · 12 Oct–31 Dec, Monday–Friday. Service stops during rain. Times may change and arrivals may vary.</string>
     <string name="m3_choose">Choose your stops to find the next scheduled journey today.</string>
     <string name="m3_same">Choose two different stops.</string>
+    <string name="m3_loading">Checking the timetable…</string>
+    <string name="m3_load_error">Could not read the timetable. Tap Find Journey to try again.</string>
     <string name="m3_none">No remaining direct trips for these stops today.</string>
     <string name="m3_outside">Today is outside the published schedule (12 Oct–31 Dec 2026).</string>
     <string name="m3_weekend">No scheduled service on weekends.</string>

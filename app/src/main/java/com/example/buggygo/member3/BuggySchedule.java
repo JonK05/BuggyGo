@@ -1,5 +1,6 @@
 package com.example.buggygo.member3;
 
+import com.example.buggygo.database.BuggyTrip;
 import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -15,31 +16,6 @@ public final class BuggySchedule {
     public static final ZoneId CAMPUS_ZONE = ZoneId.of("Asia/Kuala_Lumpur");
     public static final List<String> STOPS = Collections.unmodifiableList(Arrays.asList(
             "Block B", "Block D", "EAST GATE", "Block F", "Block L", "Block N", "Sport Complex Car Park"));
-
-    // Columns follow STOPS. Values are the published 24-hour times in HHMM form.
-    private static final int[][] TIMES = {
-            {0, 0, 730, 732, 0, 736, 0},
-            {0, 0, 740, 0, 0, 0, 0},
-            {745, 747, 0, 800, 803, 807, 810},
-            {847, 849, 852, 854, 858, 902, 905},
-            {928, 930, 932, 934, 938, 942, 945},
-            {949, 951, 953, 955, 958, 1002, 1005},
-            {1009, 1011, 1013, 1015, 1018, 1022, 1025},
-            {1029, 1031, 1034, 1037, 1040, 1043, 1046},
-            {1053, 1055, 1057, 1059, 1102, 1105, 1108},
-            {1115, 1118, 1120, 1122, 1125, 1129, 1132},
-            {1147, 1149, 1150, 1151, 1154, 1157, 1200},
-            {1316, 1318, 1320, 1323, 1326, 1330, 1333},
-            {1340, 1342, 1344, 1347, 1350, 1354, 1357},
-            {1401, 1403, 1405, 1408, 1411, 1415, 1418},
-            {1430, 1432, 1434, 1437, 1440, 1444, 1447},
-            {1450, 1452, 1454, 1457, 1500, 1504, 1507},
-            {1510, 1512, 1514, 1517, 1520, 1524, 1527},
-            {1530, 1532, 1534, 1537, 1540, 0, 0},
-            {1600, 1602, 1604, 1607, 1610, 1614, 1617},
-            {1630, 1634, 1638, 1642, 1646, 1650, 1654},
-            {1700, 1702, 1704, 1707, 1710, 1715, 1718}
-    };
 
     public static final class Journey {
         public final int trip;
@@ -66,10 +42,22 @@ public final class BuggySchedule {
         return !date.isBefore(LocalDate.of(2026, 10, 12)) && !date.isAfter(LocalDate.of(2026, 12, 31));
     }
 
-    public static Journey next(String origin, String destination, LocalDateTime campusTime) {
-        return next(origin, destination, campusTime, TIMES);
+    static int[][] toTripTimes(List<BuggyTrip> records) {
+        int lastTrip = 0;
+        for (BuggyTrip record : records) lastTrip = Math.max(lastTrip, record.tripNumber);
+        int[][] times = new int[lastTrip][STOPS.size()];
+        for (BuggyTrip record : records) {
+            if (record.tripNumber < 1) continue;
+            for (int stop = 0; stop < STOPS.size(); stop++) {
+                if (STOPS.get(stop).equalsIgnoreCase(record.stopName)) {
+                    // Missing stops stay zero. Official trip numbers start at one.
+                    times[record.tripNumber - 1][stop] = record.hour * 100 + record.minute;
+                    break;
+                }
+            }
+        }
+        return times;
     }
-
 
     public static Journey next(String origin, String destination, LocalDateTime campusTime, int[][] tripTimes) {
         if (campusTime == null || tripTimes == null) return null;

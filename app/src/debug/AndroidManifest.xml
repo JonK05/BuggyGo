@@ -1,18 +1,8 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application>
-        <!-- Only the debug APK launches the Member 3 preview. -->
-        <activity android:name=".MainActivity">
-            <intent-filter tools:node="removeAll" />
-        </activity>
         <activity
             android:name=".member3.Member3PreviewActivity"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+            android:exported="false" />
     </application>
 </manifest>

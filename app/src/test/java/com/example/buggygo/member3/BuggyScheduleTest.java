@@ -1,13 +1,33 @@
 package com.example.buggygo.member3;
 
+import com.example.buggygo.database.BuggyTrip;
+import java.util.Arrays;
 import org.junit.Test;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import static org.junit.Assert.*;
 
 public class BuggyScheduleTest {
+    @Test public void roomRowsMatchMapNamesAndKeepSkippedStopsEmpty() {
+        int[][] times = BuggySchedule.toTripTimes(Arrays.asList(
+                new BuggyTrip("Block N", "Monday", 1, 7, 36),
+                new BuggyTrip("East Gate", "Monday", 1, 7, 30)));
+        LocalDateTime morning = LocalDateTime.parse("2026-10-12T07:30");
+        assertEquals(6, BuggySchedule.next("EAST GATE", "Block N", morning, times).durationMinutes());
+        assertNull(BuggySchedule.next("EAST GATE", "Block L", morning, times));
+    }
+
     private BuggySchedule.Journey find(String time, String from, String to) {
-        return BuggySchedule.next(from, to, LocalDateTime.parse(time));
+        // Only the timetable rows needed by these calculation tests.
+        int[][] times = new int[21][];
+        times[0] = new int[]{0, 0, 730, 732, 0, 736, 0};
+        times[3] = new int[]{847, 849, 852, 854, 858, 902, 905};
+        times[11] = new int[]{1316, 1318, 1320, 1323, 1326, 1330, 1333};
+        times[14] = new int[]{1430, 1432, 1434, 1437, 1440, 1444, 1447};
+        times[17] = new int[]{1530, 1532, 1534, 1537, 1540, 0, 0};
+        times[18] = new int[]{1600, 1602, 1604, 1607, 1610, 1614, 1617};
+        times[20] = new int[]{1700, 1702, 1704, 1707, 1710, 1715, 1718};
+        return BuggySchedule.next(from, to, LocalDateTime.parse(time), times);
     }
 
     @Test public void skipsStopsWithoutBothPublishedTimes() {
