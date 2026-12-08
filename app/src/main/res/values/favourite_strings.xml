@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favourite_title">Favourite Stops</string>
+    <string name="favourite_back">Back</string>
+    <string name="favourite_heading">Your saved buggy stops</string>
+    <string name="favourite_add">+ Add Stop</string>
+    <string name="favourite_empty">No favourite stops yet</string>
+    <string name="favourite_empty_hint">Add a stop to save it for later.</string>
+    <string name="favourite_description">Saved pickup point</string>
+    <string name="favourite_badge">PREFERRED</string>
+    <string name="favourite_set_preferred">Set as Preferred</string>
+    <string name="favourite_preferred">Preferred stop</string>
+    <string name="favourite_remove">Remove</string>
+    <string name="favourite_remove_description">Remove %1$s from favourites</string>
+    <string name="favourite_set_description">Set %1$s as preferred</string>
+    <string name="favourite_dialog_title">Add Favourite Stop</string>
+    <string name="favourite_all_saved">All stops are already saved</string>
+    <string name="favourite_added">%1$s added</string>
+    <string name="favourite_preferred_updated">Preferred stop updated</string>
+    <string name="favourite_removed">Favourite stop removed</string>
+</resources>

@@ -2,6 +2,7 @@ package com.example.buggygo;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.util.Log;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -11,237 +12,98 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class ReminderStore {
+    // Keep the original preferences and JSON keys for existing installations.
+    private static final String PREFS = "buggygo_reminder_demo";
+    static final String ITEMS = "reminders";
+    private static final String NEXT_ID = "next_id";
 
-    private static final String PREFS =
-            "buggygo_reminder_demo";
+    private ReminderStore() {}
 
-    private static final String ITEMS =
-            "reminders";
-
-    private static final String NEXT_ID =
-            "next_id";
-
-
-    private ReminderStore() {
-
+    static SharedPreferences preferences(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-
-    // Generate unique Reminder ID
-
     public static synchronized int nextId(Context context) {
-
-        SharedPreferences preferences =
-                context.getSharedPreferences(
-                        PREFS,
-                        Context.MODE_PRIVATE
-                );
-
-        int id = preferences.getInt(NEXT_ID, 1);
-
-        preferences.edit()
-                .putInt(NEXT_ID, id + 1)
-                .apply();
-
+        SharedPreferences prefs = preferences(context);
+        int id = prefs.getInt(NEXT_ID, 1);
+        prefs.edit().putInt(NEXT_ID, id + 1).apply();
         return id;
     }
 
+    private static JSONArray read(Context context) throws JSONException {
+        return new JSONArray(preferences(context).getString(ITEMS, "[]"));
+    }
 
-    // Retrieve all reminders
-
-    public static synchronized List<ReminderItem> getAll(
-            Context context) {
-
-        String raw =
-                context.getSharedPreferences(
-                        PREFS,
-                        Context.MODE_PRIVATE
-                ).getString(ITEMS, "[]");
-
-        List<ReminderItem> items =
-                new ArrayList<>();
-
+    public static synchronized List<ReminderItem> getAll(Context context) {
+        List<ReminderItem> items = new ArrayList<>();
         try {
-
-            JSONArray array = new JSONArray(raw);
-
+            JSONArray array = read(context);
             for (int i = 0; i < array.length(); i++) {
-
-                JSONObject object =
-                        array.getJSONObject(i);
-
-                ReminderItem reminder =
-                        new ReminderItem();
-
-                reminder.id =
-                        object.getInt("id");
-
-                reminder.stopName =
-                        object.getString("stop");
-
-                reminder.tripNumber =
-                        object.getInt("trip");
-
-                reminder.scheduledAtMillis =
-                        object.getLong("arrival");
-
-                reminder.minutesBefore =
-                        object.getInt("before");
-
-                reminder.enabled =
-                        object.getBoolean("enabled");
-
-                reminder.delivered =
-                        object.optBoolean(
-                                "delivered",
-                                false
-                        );
-
-                items.add(reminder);
+                try {
+                    JSONObject json = array.getJSONObject(i);
+                    ReminderItem item = new ReminderItem();
+                    item.id = json.getInt("id");
+                    item.stopName = json.getString("stop");
+                    item.tripNumber = json.getInt("trip");
+                    item.scheduledAtMillis = json.getLong("arrival");
+                    item.minutesBefore = json.getInt("before");
+                    item.enabled = json.getBoolean("enabled");
+                    item.delivered = json.optBoolean("delivered");
+                    item.demo = json.optBoolean("demo");
+                    item.scheduleFailed = json.optBoolean("scheduleFailed");
+                    item.deliveryBlocked = json.optBoolean("deliveryBlocked");
+                    items.add(item);
+                } catch (JSONException e) {
+                    Log.w("ReminderStore", "Skipping unreadable reminder at " + i, e);
+                }
             }
-
         } catch (JSONException e) {
-
-            android.util.Log.e(
-                    "ReminderStore",
-                    "Cannot load reminders",
-                    e
-            );
+            Log.e("ReminderStore", "Cannot load reminders", e);
         }
-
         return items;
     }
 
-
-    // Find Reminder by ID
-
-    public static synchronized ReminderItem find(
-            Context context,
-            int id) {
-
-        for (ReminderItem reminder : getAll(context)) {
-
-            if (reminder.id == id) {
-
-                return reminder;
-            }
+    public static ReminderItem find(Context context, int id) {
+        for (ReminderItem item : getAll(context)) {
+            if (item.id == id) return item;
         }
-
         return null;
     }
 
-
-    // Insert or Update Reminder
-
-    public static synchronized void upsert(
-            Context context,
-            ReminderItem reminder) {
-
-        List<ReminderItem> all =
-                getAll(context);
-
-        boolean found = false;
-
-        for (int i = 0; i < all.size(); i++) {
-
-            if (all.get(i).id == reminder.id) {
-
-                all.set(i, reminder);
-
-                found = true;
-
-                break;
-            }
-        }
-
-        if (!found) {
-
-            all.add(reminder);
-        }
-
-        save(context, all);
+    public static boolean upsert(Context context, ReminderItem item) {
+        return update(context, item.id, item);
     }
 
-
-    // Delete Reminder
-
-    public static synchronized void delete(
-            Context context,
-            int id) {
-
-        List<ReminderItem> all =
-                getAll(context);
-
-        for (int i = all.size() - 1; i >= 0; i--) {
-
-            if (all.get(i).id == id) {
-
-                all.remove(i);
-            }
-        }
-
-        save(context, all);
+    public static boolean delete(Context context, int id) {
+        return update(context, id, null);
     }
 
-
-    // Save reminders into SharedPreferences
-
-    private static void save(
-            Context context,
-            List<ReminderItem> items) {
-
-        JSONArray array = new JSONArray();
-
+    // Edit just the matching record. Preserve unrelated records even when one cannot be decoded.
+    private static synchronized boolean update(Context context, int id, ReminderItem item) {
         try {
-
-            for (ReminderItem reminder : items) {
-
-                JSONObject object =
-                        new JSONObject();
-
-                object.put("id", reminder.id);
-
-                object.put("stop", reminder.stopName);
-
-                object.put("trip", reminder.tripNumber);
-
-                object.put(
-                        "arrival",
-                        reminder.scheduledAtMillis
-                );
-
-                object.put(
-                        "before",
-                        reminder.minutesBefore
-                );
-
-                object.put(
-                        "enabled",
-                        reminder.enabled
-                );
-
-                object.put(
-                        "delivered",
-                        reminder.delivered
-                );
-
-                array.put(object);
+            JSONArray array = read(context);
+            int index = 0;
+            while (index < array.length()) {
+                JSONObject json = array.optJSONObject(index);
+                if (json != null && json.optInt("id", -1) == id) break;
+                index++;
             }
-
-            context.getSharedPreferences(
-                            PREFS,
-                            Context.MODE_PRIVATE
-                    ).edit()
-                    .putString(ITEMS, array.toString())
-                    .commit();
-
+            if (item == null) {
+                if (index == array.length()) return true;
+                array.remove(index);
+            } else {
+                JSONObject json = new JSONObject()
+                        .put("id", id).put("stop", item.stopName).put("trip", item.tripNumber)
+                        .put("arrival", item.scheduledAtMillis).put("before", item.minutesBefore)
+                        .put("enabled", item.enabled).put("delivered", item.delivered)
+                        .put("demo", item.demo).put("scheduleFailed", item.scheduleFailed)
+                        .put("deliveryBlocked", item.deliveryBlocked);
+                array.put(index, json);
+            }
+            return preferences(context).edit().putString(ITEMS, array.toString()).commit();
         } catch (JSONException e) {
-
-            android.util.Log.e(
-                    "ReminderStore",
-                    "Cannot save reminders",
-                    e
-            );
+            Log.e("ReminderStore", "Cannot update reminders", e);
+            return false;
         }
     }
 }

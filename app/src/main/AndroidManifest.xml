@@ -24,6 +24,10 @@
 
 
         <activity
+            android:name=".FavouriteStopsActivity"
+            android:exported="false"/>
+
+        <activity
             android:name=".ReminderActivity"
             android:exported="false"/>
 
@@ -32,7 +36,7 @@
             android:exported="false"/>
 
         <receiver
-            android:name=".ReminderBottReceiver"
+            android:name=".ReminderBootReceiver"
             android:enabled="true"
             android:exported="false">
 
@@ -49,6 +53,9 @@
 
                 <action
                     android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+
+                <action
+                    android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"/>
 
             </intent-filter>
 

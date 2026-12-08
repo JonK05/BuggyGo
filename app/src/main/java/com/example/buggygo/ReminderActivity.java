@@ -1,769 +1,338 @@
 package com.example.buggygo;
 
 import android.Manifest;
-
 import android.app.DatePickerDialog;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.app.TimePickerDialog;
-
+import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
-
-import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
-
 import android.net.Uri;
-
 import android.os.Build;
 import android.os.Bundle;
-
 import android.provider.Settings;
-
+import android.text.format.DateFormat;
 import android.view.View;
-
-import android.widget.Button;
+import android.widget.CompoundButton;
 import android.widget.LinearLayout;
 import android.widget.RadioGroup;
-import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-
-import java.text.SimpleDateFormat;
 
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 
 public class ReminderActivity extends AppCompatActivity {
+    private static final String STOP = "stop_name";
+    private static final String TRIP = "trip_number";
+    private static final String ARRIVAL = "scheduled_time_millis";
+    static final String EXTRA_DEMO = "demo_trip";
+    static final String EXTRA_MINUTES = "minutes_before";
+    private static final int NONE = -1;
+    private static final int NEW = 0;
 
-    private static final int REQUEST_NOTIFICATIONS = 40;
+    private final Calendar selected = Calendar.getInstance();
+    private String stop;
+    private int trip;
+    private boolean demo;
+    private RadioGroup minutes;
+    private LinearLayout rows;
+    private int pending = NONE;
+    private boolean requestedAlarmSettings;
+    private final Runnable refresh = this::render;
+    private final SharedPreferences.OnSharedPreferenceChangeListener changes = (prefs, key) -> {
+        if (ReminderStore.ITEMS.equals(key)) rows.post(refresh);
+    };
 
-    private TextView tvSelectedTrip;
-    private TextView tvDate;
-    private TextView tvTime;
-    private TextView tvEmpty;
+    private final ActivityResultLauncher<String> requestNotifications = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), granted -> {
+                if (granted) continueEnable();
+                else offerSettings(false);
+            });
 
-    private LinearLayout reminderContainer;
-
-    private RadioGroup radioMinutes;
-
-    private final Calendar selected =
-            Calendar.getInstance();
-
-    private String stopName = "Block B";
-
-    private int tripNumber = 8;
-
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-
-        super.onCreate(savedInstanceState);
-
-        setContentView(R.layout.activity_reminder);
-
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().hide();
-        }
-
-
-        // Connect XML Components
-
-        tvSelectedTrip =
-                findViewById(R.id.tvSelectedTrip);
-
-        tvDate =
-                findViewById(R.id.tvDate);
-
-        tvTime =
-                findViewById(R.id.tvTime);
-
-        tvEmpty =
-                findViewById(R.id.tvEmpty);
-
-        radioMinutes =
-                findViewById(R.id.radioMinutes);
-
-        reminderContainer =
-                findViewById(R.id.reminderContainer);
-
-
-        // Demo Data
-        // Future integration:
-        // Member 3 passes stop_name, trip_number,
-        // scheduled_time_millis.
-
-        if (getIntent().hasExtra("stop_name")) {
-
-            stopName =
-                    getIntent().getStringExtra("stop_name");
-        }
-
-        if (stopName == null
-                || stopName.trim().isEmpty()) {
-
-            stopName = "Block B";
-        }
-
-        tripNumber =
-                getIntent().getIntExtra(
-                        "trip_number",
-                        8
-                );
-
-
-        if (getIntent().hasExtra(
-                "scheduled_time_millis")) {
-
-            selected.setTimeInMillis(
-                    getIntent().getLongExtra(
-                            "scheduled_time_millis",
-                            System.currentTimeMillis()
-                                    + 20 * 60_000L
-                    )
-            );
-
-        } else {
-
-            // Demo arrival in 20 minutes
-
-            selected.add(
-                    Calendar.MINUTE,
-                    20
-            );
-        }
-
-
-        selected.set(Calendar.SECOND, 0);
-
-        selected.set(Calendar.MILLISECOND, 0);
-
-
-        // Display Selected Trip
-
-        tvSelectedTrip.setText(
-                "Trip " + tripNumber
-                        + "  •  " + stopName
-                        + (getIntent().hasExtra("stop_name")
-                        ? ""
-                        : "  (DEMO DATA)")
-        );
-
-
-        updateDateTimeLabels();
-
-
-        // Button Events
-
-        findViewById(R.id.btnDate)
-                .setOnClickListener(v -> pickDate());
-
-        findViewById(R.id.btnTime)
-                .setOnClickListener(v -> pickTime());
-
-        findViewById(R.id.btnSetReminder)
-                .setOnClickListener(v -> saveReminder());
-
-        findViewById(R.id.btnBack)
-                .setOnClickListener(v -> finish());
-
-
-        // Display Saved Reminders
-
-        renderReminders();
+    private final ActivityResultLauncher<Intent> openSettings = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (pending == NONE) return;
+                if (ReminderReceiver.notificationsAllowed(this) && ReminderScheduler.canUseExactAlarm(this)) {
+                    continueEnable();
+                } else if (ReminderReceiver.notificationsAllowed(this) && !requestedAlarmSettings) {
+                    offerSettings(true);
+                } else {
+                    pending = NONE;
+                    message(R.string.reminder_access_needed);
+                }
+            });
+    public static Intent forTrip(Context context, String stop, int trip, long arrival) {
+        return new Intent(context, ReminderActivity.class)
+                .putExtra(STOP, stop).putExtra(TRIP, trip).putExtra(ARRIVAL, arrival);
     }
 
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        setContentView(R.layout.activity_reminder);
+        MemberNavigation.bind(this, false);
+        rows = findViewById(R.id.reminderContainer);
+        minutes = findViewById(R.id.radioMinutes);
+        Intent intent = getIntent();
+        stop = intent.getStringExtra(STOP);
+        trip = intent.getIntExtra(TRIP, 0);
+        long arrival = intent.getLongExtra(ARRIVAL, 0);
+        boolean hasTrip = stop != null && !stop.trim().isEmpty() && trip > 0 && arrival > 0;
+        demo = intent.getBooleanExtra(EXTRA_DEMO, false);
+        if (state != null) {
+            arrival = state.getLong(ARRIVAL, arrival);
+            pending = state.getInt("pending", NONE);
+            requestedAlarmSettings = state.getBoolean("alarmSettings");
+        }
+        selected.setTimeInMillis(arrival);
+        int offset = state == null ? intent.getIntExtra(EXTRA_MINUTES, 5) : state.getInt(EXTRA_MINUTES, 5);
+        minutes.check(offset == 10 ? R.id.rb10 : R.id.rb5);
+        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+        findViewById(R.id.reminderForm).setVisibility(hasTrip ? View.VISIBLE : View.GONE);
+        findViewById(R.id.noTrip).setVisibility(hasTrip ? View.GONE : View.VISIBLE);
+        View editDemo = findViewById(R.id.editDemo);
+        editDemo.setVisibility(demo && BuildConfig.DEBUG ? View.VISIBLE : View.GONE);
+        View controls = findViewById(R.id.demoControls);
+        controls.setVisibility(state != null && state.getBoolean("editingDemo") && demo
+                && BuildConfig.DEBUG ? View.VISIBLE : View.GONE);
+        editDemo.setOnClickListener(v -> controls.setVisibility(
+                controls.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE));
+        findViewById(R.id.btnDate).setOnClickListener(v -> pickDate());
+        findViewById(R.id.btnTime).setOnClickListener(v -> pickTime());
+        findViewById(R.id.btnSetReminder).setOnClickListener(v -> beginEnable(NEW));
+        if (hasTrip) showTrip();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle state) {
+        state.putLong(ARRIVAL, selected.getTimeInMillis());
+        state.putInt(EXTRA_MINUTES, offset());
+        state.putInt("pending", pending);
+        state.putBoolean("alarmSettings", requestedAlarmSettings);
+        state.putBoolean("editingDemo", findViewById(R.id.demoControls).getVisibility() == View.VISIBLE);
+        super.onSaveInstanceState(state);
+    }
 
     @Override
     protected void onResume() {
-
         super.onResume();
-
-        if (reminderContainer != null) {
-
-            renderReminders();
-        }
+        ReminderStore.preferences(this).registerOnSharedPreferenceChangeListener(changes);
+        ReminderScheduler.rescheduleFuture(this);
+        render();
     }
 
+    @Override
+    protected void onPause() {
+        ReminderStore.preferences(this).unregisterOnSharedPreferenceChangeListener(changes);
+        rows.removeCallbacks(refresh);
+        super.onPause();
+    }
 
-    // Select Date
+    private int offset() {
+        return minutes.getCheckedRadioButtonId() == R.id.rb10 ? 10 : 5;
+    }
+
+    private String time(long millis) {
+        return DateFormat.getTimeFormat(this).format(new Date(millis));
+    }
+
+    private String date(long millis) {
+        return DateFormat.getMediumDateFormat(this).format(new Date(millis));
+    }
+
+    private void showTrip() {
+        long arrival = selected.getTimeInMillis();
+        ((TextView) findViewById(R.id.tvSelectedTrip)).setText(stop);
+        ((TextView) findViewById(R.id.tvTime)).setText(time(arrival));
+        ((TextView) findViewById(R.id.tvDate)).setText(getString(
+                demo ? R.string.reminder_demo_trip : R.string.reminder_trip, trip, date(arrival)));
+    }
 
     private void pickDate() {
-
-        DatePickerDialog picker =
-                new DatePickerDialog(
-                        this,
-                        (view, year, month, day) -> {
-
-                            selected.set(
-                                    Calendar.YEAR,
-                                    year
-                            );
-
-                            selected.set(
-                                    Calendar.MONTH,
-                                    month
-                            );
-
-                            selected.set(
-                                    Calendar.DAY_OF_MONTH,
-                                    day
-                            );
-
-                            updateDateTimeLabels();
-
-                        },
-                        selected.get(Calendar.YEAR),
-                        selected.get(Calendar.MONTH),
-                        selected.get(Calendar.DAY_OF_MONTH)
-                );
-
-
-        picker.getDatePicker().setMinDate(
-                System.currentTimeMillis()
-                        - 86_400_000L
-        );
-
-        picker.show();
+        DatePickerDialog dialog = new DatePickerDialog(this, (view, year, month, day) -> {
+            selected.set(year, month, day);
+            showTrip();
+        }, selected.get(Calendar.YEAR), selected.get(Calendar.MONTH), selected.get(Calendar.DAY_OF_MONTH));
+        dialog.getDatePicker().setMinDate(System.currentTimeMillis());
+        dialog.show();
     }
-
-
-    // Select Time
 
     private void pickTime() {
-
-        new TimePickerDialog(
-                this,
-                (view, hour, minute) -> {
-
-                    selected.set(
-                            Calendar.HOUR_OF_DAY,
-                            hour
-                    );
-
-                    selected.set(
-                            Calendar.MINUTE,
-                            minute
-                    );
-
-                    selected.set(
-                            Calendar.SECOND,
-                            0
-                    );
-
-                    selected.set(
-                            Calendar.MILLISECOND,
-                            0
-                    );
-
-                    updateDateTimeLabels();
-
-                },
-                selected.get(Calendar.HOUR_OF_DAY),
-                selected.get(Calendar.MINUTE),
-                false
-        ).show();
+        new TimePickerDialog(this, (view, hour, minute) -> {
+            selected.set(Calendar.HOUR_OF_DAY, hour);
+            selected.set(Calendar.MINUTE, minute);
+            showTrip();
+        }, selected.get(Calendar.HOUR_OF_DAY), selected.get(Calendar.MINUTE),
+                DateFormat.is24HourFormat(this)).show();
     }
 
-
-    // Update Date and Time Labels
-
-    private void updateDateTimeLabels() {
-
-        Date date = selected.getTime();
-
-        tvDate.setText(
-                new SimpleDateFormat(
-                        "dd MMM yyyy",
-                        Locale.getDefault()
-                ).format(date)
-        );
-
-        tvTime.setText(
-                new SimpleDateFormat(
-                        "h:mm a",
-                        Locale.getDefault()
-                ).format(date)
-        );
+    private ReminderItem draft() {
+        ReminderItem item = new ReminderItem();
+        item.stopName = stop;
+        item.tripNumber = trip;
+        item.scheduledAtMillis = selected.getTimeInMillis();
+        item.minutesBefore = offset();
+        item.demo = demo;
+        return item;
     }
 
-
-    // Check Android Permissions
-
-    private boolean ensurePermissions() {
-
-        if (Build.VERSION.SDK_INT
-                >= Build.VERSION_CODES.TIRAMISU) {
-
-            if (checkSelfPermission(
-                    Manifest.permission.POST_NOTIFICATIONS
-            ) != PackageManager.PERMISSION_GRANTED) {
-
-                requestPermissions(
-                        new String[]{
-                                Manifest.permission.POST_NOTIFICATIONS
-                        },
-                        REQUEST_NOTIFICATIONS
-                );
-
-                Toast.makeText(
-                        this,
-                        "Allow notifications, then tap Set Reminder again",
-                        Toast.LENGTH_LONG
-                ).show();
-
-                return false;
-            }
-        }
-
-
-        if (!ReminderSchedular.canUseExactAlarm(this)) {
-
-            new AlertDialog.Builder(this)
-
-                    .setTitle("Allow precise reminders")
-
-                    .setMessage(
-                            "Android requires special alarm access "
-                                    + "to send the reminder at the "
-                                    + "selected time. Enable Alarms "
-                                    + "& reminders in Settings, then "
-                                    + "return and tap Set Reminder again."
-                    )
-
-                    .setPositiveButton(
-                            "Open Settings",
-                            (dialog, which) -> {
-
-                                try {
-
-                                    Intent intent = new Intent(
-                                            Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM
-                                    );
-
-                                    intent.setData(
-                                            Uri.parse(
-                                                    "package:"
-                                                            + getPackageName()
-                                            )
-                                    );
-
-                                    startActivity(intent);
-
-                                } catch (Exception e) {
-
-                                    Toast.makeText(
-                                            this,
-                                            "Open Settings > Apps > "
-                                                    + "Special app access > "
-                                                    + "Alarms & reminders",
-                                            Toast.LENGTH_LONG
-                                    ).show();
-                                }
-                            }
-                    )
-
-                    .setNegativeButton(
-                            "Cancel",
-                            null
-                    )
-
-                    .show();
-
-            return false;
-        }
-
-        return true;
+    private void beginEnable(int id) {
+        pending = id;
+        requestedAlarmSettings = false;
+        continueEnable();
     }
 
-
-    // Save Reminder
-
-    private void saveReminder() {
-
-        int minutesBefore =
-                radioMinutes.getCheckedRadioButtonId()
-                        == R.id.rb10 ? 10 : 5;
-
-
-        long notificationAt =
-                selected.getTimeInMillis()
-                        - minutesBefore * 60_000L;
-
-
-        // Validate Reminder Time
-
-        if (notificationAt
-                <= System.currentTimeMillis() + 5_000L) {
-
-            Toast.makeText(
-                    this,
-                    "Choose a trip time more than "
-                            + minutesBefore
-                            + " minutes from now",
-                    Toast.LENGTH_LONG
-            ).show();
-
-            return;
+    private void continueEnable() {
+        if (pending == NONE) return;
+        // Read again after permission dialogs. An alarm may have fired while we were away.
+        ReminderItem item = pending == NEW ? draft() : ReminderStore.find(this, pending);
+        if (item == null || !item.canEnable(System.currentTimeMillis())) {
+            pending = NONE;
+            message(R.string.reminder_too_late);
+        } else if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            requestNotifications.launch(Manifest.permission.POST_NOTIFICATIONS);
+        } else if (!ReminderReceiver.notificationsAllowed(this)) {
+            offerSettings(false);
+        } else if (!ReminderScheduler.canUseExactAlarm(this)) {
+            offerSettings(true);
+        } else {
+            pending = NONE;
+            message(ReminderScheduler.enable(this, item) ? R.string.reminder_saved : R.string.reminder_failed);
         }
-
-
-        if (!ensurePermissions()) {
-
-            return;
-        }
-
-
-        // Create Reminder Object
-
-        ReminderItem reminder =
-                new ReminderItem();
-
-        reminder.id =
-                ReminderStore.nextId(this);
-
-        reminder.stopName =
-                stopName;
-
-        reminder.tripNumber =
-                tripNumber;
-
-        reminder.scheduledAtMillis =
-                selected.getTimeInMillis();
-
-        reminder.minutesBefore =
-                minutesBefore;
-
-        reminder.enabled =
-                true;
-
-        reminder.delivered =
-                false;
-
-
-        // Save Reminder
-
-        ReminderStore.upsert(
-                this,
-                reminder
-        );
-
-
-        // Schedule Notification
-
-        if (!ReminderSchedular.schedule(
-                this,
-                reminder
-        )) {
-
-            ReminderStore.delete(
-                    this,
-                    reminder.id
-            );
-
-            Toast.makeText(
-                    this,
-                    "Could not schedule. Check alarm access and try again.",
-                    Toast.LENGTH_LONG
-            ).show();
-
-            return;
-        }
-
-
-        Toast.makeText(
-                this,
-                "Reminder saved",
-                Toast.LENGTH_SHORT
-        ).show();
-
-
-        renderReminders();
+        render();
     }
 
-
-    // Display My Reminders
-
-    private void renderReminders() {
-
-        reminderContainer.removeAllViews();
-
-        List<ReminderItem> all =
-                ReminderStore.getAll(this);
-
-
-        tvEmpty.setVisibility(
-                all.isEmpty()
-                        ? View.VISIBLE
-                        : View.GONE
-        );
-
-
-        for (ReminderItem reminder : all) {
-
-            LinearLayout row =
-                    new LinearLayout(this);
-
-            row.setOrientation(
-                    LinearLayout.VERTICAL
-            );
-
-            row.setPadding(
-                    dp(14),
-                    dp(12),
-                    dp(14),
-                    dp(12)
-            );
-
-
-            // Card Background
-
-            GradientDrawable background =
-                    new GradientDrawable();
-
-            background.setColor(
-                    0xFFFFFFFF
-            );
-
-            background.setCornerRadius(
-                    dp(12)
-            );
-
-            background.setStroke(
-                    dp(1),
-                    0xFFD7E0E8
-            );
-
-            row.setBackground(background);
-
-
-            LinearLayout.LayoutParams rowParams =
-                    new LinearLayout.LayoutParams(
-                            LinearLayout.LayoutParams.MATCH_PARENT,
-                            LinearLayout.LayoutParams.WRAP_CONTENT
-                    );
-
-            rowParams.bottomMargin =
-                    dp(10);
-
-            reminderContainer.addView(
-                    row,
-                    rowParams
-            );
-
-
-            // Reminder Information
-
-            String scheduledAt =
-                    new SimpleDateFormat(
-                            "dd MMM yyyy, h:mm a",
-                            Locale.getDefault()
-                    ).format(
-                            new Date(
-                                    reminder.scheduledAtMillis
-                            )
-                    );
-
-
-            TextView text =
-                    new TextView(this);
-
-            text.setText(
-                    "Trip " + reminder.tripNumber
-                            + "  •  " + reminder.stopName
-                            + "\nScheduled: " + scheduledAt
-                            + "\nReminder: "
-                            + reminder.minutesBefore
-                            + " minutes before"
-                            + "\nStatus: " + statusOf(reminder)
-            );
-
-            text.setTextColor(
-                    0xFF173C38
-            );
-
-            text.setTextSize(14);
-
-            text.setTypeface(
-                    null,
-                    Typeface.NORMAL
-            );
-
-            row.addView(text);
-
-
-            // Actions Layout
-
-            LinearLayout actions =
-                    new LinearLayout(this);
-
-            actions.setOrientation(
-                    LinearLayout.HORIZONTAL
-            );
-
-            actions.setGravity(
-                    android.view.Gravity.END
-                            | android.view.Gravity.CENTER_VERTICAL
-            );
-
-            row.addView(actions);
-
-
-            // Enable / Disable Switch
-
-            Switch toggle =
-                    new Switch(this);
-
-            toggle.setText("Enabled");
-
-            toggle.setTextSize(13);
-
-            toggle.setChecked(
-                    reminder.enabled
-                            && reminder.notificationAtMillis()
-                            > System.currentTimeMillis()
-            );
-
-            toggle.setEnabled(
-                    reminder.notificationAtMillis()
-                            > System.currentTimeMillis()
-            );
-
-            actions.addView(toggle);
-
-
-            // Delete Button
-
-            Button delete =
-                    new Button(this);
-
-            delete.setText("Remove");
-
-            delete.setAllCaps(false);
-
-            actions.addView(delete);
-
-
-            // Switch Listener
-
-            toggle.setOnCheckedChangeListener(
-                    (button, isChecked) -> {
-
-                        if (isChecked) {
-
-                            if (!ensurePermissions()) {
-
-                                renderReminders();
-
-                                return;
-                            }
-
-
-                            reminder.enabled = true;
-
-                            reminder.delivered = false;
-
-
-                            ReminderStore.upsert(
-                                    this,
-                                    reminder
-                            );
-
-
-                            if (!ReminderSchedular.schedule(
-                                    this,
-                                    reminder
-                            )) {
-
-                                reminder.enabled = false;
-
-                                ReminderStore.upsert(
-                                        this,
-                                        reminder
-                                );
-
-                                Toast.makeText(
-                                        this,
-                                        "Unable to enable reminder",
-                                        Toast.LENGTH_LONG
-                                ).show();
-                            }
-
-                        } else {
-
-                            ReminderSchedular.cancel(
-                                    this,
-                                    reminder.id
-                            );
-
-                            reminder.enabled = false;
-
-                            ReminderStore.upsert(
-                                    this,
-                                    reminder
-                            );
-                        }
-
-
-                        renderReminders();
+    private void offerSettings(boolean alarm) {
+        new AlertDialog.Builder(this)
+                .setTitle(alarm ? R.string.reminder_allow_alarm : R.string.reminder_allow_notifications)
+                .setMessage(alarm ? R.string.reminder_alarm_help : R.string.reminder_notification_help)
+                .setPositiveButton(R.string.reminder_settings, (dialog, which) -> {
+                    requestedAlarmSettings = alarm;
+                    try {
+                        openSettings.launch(settingsIntent(alarm));
+                    } catch (ActivityNotFoundException e) {
+                        pending = NONE;
+                        message(R.string.reminder_access_needed);
                     }
-            );
+                })
+                .setNegativeButton(android.R.string.cancel, (dialog, which) -> pending = NONE)
+                .setOnCancelListener(dialog -> pending = NONE)
+                .show();
+    }
 
+    private Intent settingsIntent(boolean alarm) {
+        if (alarm && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            return new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                    Uri.parse("package:" + getPackageName()));
+        }
+        NotificationManager manager = getSystemService(NotificationManager.class);
+        NotificationChannel channel = manager == null ? null : manager.getNotificationChannel(ReminderReceiver.CHANNEL_ID);
+        Intent intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+        if (channel != null && manager.areNotificationsEnabled()
+                && channel.getImportance() == NotificationManager.IMPORTANCE_NONE) {
+            intent.setAction(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_CHANNEL_ID, ReminderReceiver.CHANNEL_ID);
+        }
+        return intent;
+    }
 
-            // Delete Listener
-
-            delete.setOnClickListener(v -> {
-
-                ReminderSchedular.cancel(
-                        this,
-                        reminder.id
-                );
-
-                ReminderStore.delete(
-                        this,
-                        reminder.id
-                );
-
-                renderReminders();
+    private void render() {
+        rows.removeCallbacks(refresh);
+        rows.removeAllViews();
+        List<ReminderItem> items = ReminderStore.getAll(this);
+        findViewById(R.id.tvEmpty).setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
+        boolean exact = ReminderScheduler.canUseExactAlarm(this);
+        boolean notifications = ReminderReceiver.notificationsAllowed(this);
+        long now = System.currentTimeMillis();
+        long next = Long.MAX_VALUE;
+        for (ReminderItem item : items) {
+            ReminderItem.Status status = item.status(now, exact, notifications);
+            View row = getLayoutInflater().inflate(R.layout.item_reminder, rows, false);
+            row.setTag(item.id);
+            String title = getString(R.string.reminder_row_title, item.stopName, time(item.scheduledAtMillis));
+            String details = getResources().getQuantityString(R.plurals.reminder_row_details,
+                    item.minutesBefore, item.minutesBefore, date(item.scheduledAtMillis));
+            if (item.demo) details = getString(R.string.reminder_demo_details, details);
+            ((TextView) row.findViewById(R.id.reminderTitle)).setText(title);
+            ((TextView) row.findViewById(R.id.reminderDetails)).setText(details);
+            TextView statusView = row.findViewById(R.id.reminderStatus);
+            statusView.setText(statusLabel(status));
+            // A paused reminder will resume when access returns. Let the user opt out
+            // with the switch, or restore access directly from the status message.
+            boolean paused = item.enabled && item.canEnable(now)
+                    && (status == ReminderItem.Status.ALARM_BLOCKED
+                    || status == ReminderItem.Status.NOTIFICATIONS_BLOCKED);
+            if (paused) {
+                statusView.setText(getString(R.string.reminder_restore_access, statusView.getText()));
+                statusView.setTextColor(getColor(R.color.member_teal));
+                statusView.setMinHeight(Math.round(48 * getResources().getDisplayMetrics().density));
+                statusView.setGravity(android.view.Gravity.CENTER_VERTICAL);
+                statusView.setOnClickListener(v -> beginEnable(item.id));
+            }
+            CompoundButton toggle = row.findViewById(R.id.reminderToggle);
+            toggle.setChecked(status == ReminderItem.Status.ON || paused);
+            toggle.setEnabled(item.canEnable(now));
+            toggle.setContentDescription(getString(R.string.reminder_toggle, title, details));
+            toggle.setOnCheckedChangeListener((button, on) -> {
+                if (on) beginEnable(item.id);
+                else disable(item.id);
             });
+            View delete = row.findViewById(R.id.deleteReminder);
+            delete.setContentDescription(getString(R.string.reminder_delete, title, details));
+            delete.setOnClickListener(v -> remove(item.id));
+            rows.addView(row);
+            if (item.canEnable(now)) next = Math.min(next, item.notificationAtMillis());
+        }
+        if (next != Long.MAX_VALUE) rows.postDelayed(refresh, Math.max(1, next - System.currentTimeMillis()));
+    }
+
+    private int statusLabel(ReminderItem.Status status) {
+        switch (status) {
+            case ON: return R.string.reminder_on;
+            case OFF: return R.string.reminder_off;
+            case DELIVERED: return R.string.reminder_delivered;
+            case ALARM_BLOCKED: return R.string.reminder_alarm_blocked;
+            case NOTIFICATIONS_BLOCKED: return R.string.reminder_notifications_blocked;
+            case FAILED: return R.string.reminder_failed;
+            default: return R.string.reminder_expired;
         }
     }
 
-
-    // Get Reminder Status
-
-    private String statusOf(
-            ReminderItem reminder) {
-
-        if (reminder.delivered) {
-
-            return "Delivered";
+    private void disable(int id) {
+        ReminderItem item = ReminderStore.find(this, id);
+        if (item != null && item.canEnable(System.currentTimeMillis())) {
+            item.enabled = false;
+            item.scheduleFailed = false;
+            if (ReminderStore.upsert(this, item)) ReminderScheduler.cancel(this, id);
+            else message(R.string.reminder_store_error);
         }
-
-        if (reminder.notificationAtMillis()
-                <= System.currentTimeMillis()) {
-
-            return "Expired";
-        }
-
-        return reminder.enabled
-                ? "ON"
-                : "OFF";
+        render();
     }
 
+    private void remove(int id) {
+        if (ReminderStore.delete(this, id)) {
+            ReminderScheduler.cancel(this, id);
+            NotificationManager manager = getSystemService(NotificationManager.class);
+            if (manager != null) manager.cancel(id);
+        } else {
+            message(R.string.reminder_store_error);
+        }
+        render();
+    }
 
-    // Convert dp to pixels
-
-    private int dp(int value) {
-
-        return (int) (
-                getResources()
-                        .getDisplayMetrics()
-                        .density * value
-                        + 0.5f
-        );
+    private void message(int text) {
+        Toast.makeText(this, text, Toast.LENGTH_LONG).show();
     }
 }

@@ -1,5 +1,7 @@
 package com.example.buggygo;
 
+import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.CountDownTimer;
 import android.widget.ArrayAdapter;
@@ -8,7 +10,9 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.WindowCompat;
 
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.card.MaterialCardView;
 
 import java.text.SimpleDateFormat;
@@ -70,7 +74,33 @@ public class MainActivity extends AppCompatActivity {
         setupGreeting();
         setupStopDropdown();
         setupQuickAccess();
+        setupNavigation();
         fetchWeatherAdvisory();
+    }
+
+    private void setupNavigation() {
+        // Android 15+ draws the status bar over the light Home header.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
+                    .setAppearanceLightStatusBars(true);
+        }
+
+        // The bell opens saved reminders without selecting a trip.
+        findViewById(R.id.btnNotifications).setOnClickListener(v ->
+                startActivity(new Intent(this, ReminderActivity.class)));
+
+        BottomNavigationView navigation = findViewById(R.id.bottomNav);
+        navigation.setOnItemSelectedListener(item -> {
+            if (item.getItemId() == R.id.nav_home) return true;
+            if (item.getItemId() == R.id.nav_favourites) {
+                startActivity(new Intent(this, FavouriteStopsActivity.class));
+            } else {
+                Toast.makeText(this, getString(R.string.member_unavailable, item.getTitle()),
+                        Toast.LENGTH_SHORT).show();
+            }
+            // This activity still represents Home when the user comes back.
+            return false;
+        });
     }
 
     private void setupGreeting() {

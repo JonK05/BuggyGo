@@ -1,105 +1,113 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F8FAFC">
+    android:background="#F8FAFC"
+    android:orientation="vertical">
 
-    <!--Header-->
     <LinearLayout
         android:id="@+id/header"
         android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:layout_alignParentTop="true"
-        android:orientation="horizontal"
+        android:layout_height="wrap_content"
+        android:minHeight="64dp"
+        android:background="#0F766E"
         android:gravity="center_vertical"
-        android:padding="16dp"
-        android:background="#0F766E">
+        android:orientation="horizontal"
+        android:paddingHorizontal="8dp">
 
-        <TextView
+        <ImageButton
             android:id="@+id/btnBack"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:gravity="center"
-            android:text="&lt;"
-            android:textSize="30sp"
-            android:textColor="#FFFFFF"
-            android:clickable="true"
-            android:focusable="true"
-            android:contentDescription="Back"/>
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/favourite_back"
+            android:src="@drawable/ic_member_back" />
 
-        <!--Title-->
         <TextView
             android:id="@+id/tvTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Favourite Stops"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:textColor="#FFFFFF"/>
-
-
-
+            android:layout_marginStart="12dp"
+            android:text="@string/favourite_title"
+            android:textColor="#FFFFFF"
+            android:textSize="22sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/header"
-        android:layout_alignParentBottom="true"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:fillViewport="true">
 
-
         <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Your saved buggy stops"
-                android:textSize="16sp"
-                android:textStyle="bold"
+                android:layout_marginBottom="24dp"
+                android:text="@string/favourite_heading"
                 android:textColor="#0F172A"
-                android:layout_marginBottom="16dp"/>
+                android:textSize="16sp"
+                android:textStyle="bold" />
 
-            <!-- Favourite Stops Container -->
             <LinearLayout
                 android:id="@+id/favouriteContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
 
-            <!-- Add Stop Button -->
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnAddStop"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="16dp"
-                android:text="+ Add Stop"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:minHeight="48dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="@string/favourite_add"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF"
-                android:backgroundTint="#0F766E"/>
+                android:textSize="15sp"
+                android:textStyle="bold"
+                app:backgroundTint="#0F766E"
+                app:cornerRadius="10dp" />
 
-            <!-- Empty State -->
-            <TextView
-                android:id="@+id/tvEmptyState"
+            <LinearLayout
+                android:id="@+id/favouriteEmptyPanel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:padding="20dp"
-                android:text="No favourite stops yet.\n Add a stop to save it for later."
-                android:textColor="#064E3B"
-                android:textSize="14sp"
-                android:background="#ECFDF5"
-                android:visibility="gone"/>
+                android:layout_marginTop="20dp"
+                android:background="@drawable/bg_favourite_hint"
+                android:orientation="vertical"
+                android:padding="16dp"
+                android:visibility="gone">
 
+                <TextView
+                    android:id="@+id/tvEmptyState"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:drawableStartCompat="@drawable/ic_favourite_outline"
+                    android:drawablePadding="10dp"
+                    android:gravity="center_vertical"
+                    android:text="@string/favourite_empty"
+                    android:textColor="#065F46"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
 
-
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/favourite_empty_hint"
+                    android:textColor="#065F46"
+                    android:textSize="14sp" />
+            </LinearLayout>
         </LinearLayout>
-
     </ScrollView>
-
-</RelativeLayout>
+</LinearLayout>
