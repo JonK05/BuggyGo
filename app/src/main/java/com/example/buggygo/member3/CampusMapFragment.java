@@ -8,12 +8,10 @@ import android.webkit.WebViewClient;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import com.example.buggygo.R;
-import java.util.Arrays;
 
 public final class CampusMapFragment extends StopScreen {
     static final String BOARDING_STOP = "boardingStop";
     static final String DESTINATION_STOP = "destinationStop";
-    static final String TRIP_TIMES = "tripTimes";
     /** Implement on the parent Fragment or Activity to receive the official stop name. */
     public interface TimetableHost {
         void openTimetable(String stop);
@@ -63,12 +61,6 @@ public final class CampusMapFragment extends StopScreen {
             @Override public void onPageFinished(WebView view, String url) {
                 if (root != getView()) return;
                 highlightStop(view);
-                if (stops != null && boardingStop != null && destinationStop != null) {
-                    int boarding = BuggySchedule.STOPS.indexOf(boardingStop);
-                    int destination = BuggySchedule.STOPS.indexOf(destinationStop);
-                    String times = Arrays.toString(stops.getLongArray(TRIP_TIMES));
-                    view.evaluateJavascript("startEstimate(" + times + "," + boarding + "," + destination + ")", null);
-                }
             }
         });
         plan.loadUrl("file:///android_asset/member3/campus_stops.html");
@@ -101,11 +93,5 @@ public final class CampusMapFragment extends StopScreen {
     @Override public void onSaveInstanceState(@NonNull Bundle state) {
         super.onSaveInstanceState(state);
         state.putString("stop", stop);
-    }
-
-    @Override public void onDestroyView() {
-        WebView plan = requireView().findViewById(R.id.m3_plan);
-        plan.evaluateJavascript("if (window.estimateTimer) clearInterval(window.estimateTimer)", null);
-        super.onDestroyView();
     }
 }

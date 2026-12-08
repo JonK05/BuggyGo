@@ -11,7 +11,7 @@
     <string name="m3_duration">Duration</string>
     <string name="m3_reminder">Set Reminder</string>
     <string name="m3_view_map">View on Map</string>
-    <string name="m3_map_journey">%1$s → %2$s\nBoarding: teal circle · Destination: purple square\nEstimated from timetable — Not live GPS</string>
+    <string name="m3_map_journey">%1$s → %2$s\nBoarding: teal circle · Destination: purple square</string>
     <string name="m3_timetable">View Timetable</string>
     <string name="m3_mapcaption">UTAR Kampar Campus · Campus layout</string>
     <string name="m3_stops">Scheduled buggy stops</string>

@@ -72,7 +72,6 @@ public final class JourneyPlannerFragment extends StopScreen {
         Bundle stops = new Bundle();
         stops.putString(CampusMapFragment.BOARDING_STOP, suggestion.from);
         stops.putString(CampusMapFragment.DESTINATION_STOP, suggestion.to);
-        stops.putLongArray(CampusMapFragment.TRIP_TIMES, suggestion.scheduledMillis());
         getParentFragmentManager().beginTransaction()
                 .setReorderingAllowed(true)
                 .replace(getId(), CampusMapFragment.class, stops)

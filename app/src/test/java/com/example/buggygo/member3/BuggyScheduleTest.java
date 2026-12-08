@@ -46,13 +46,4 @@ public class BuggyScheduleTest {
         assertEquals(13, journey.durationMinutes());
         assertNull(BuggySchedule.next("EAST GATE", "Block F", morning, tripTimes));
     }
-
-    @Test public void estimateRetainsEarlierServedStopsAndUsesMalaysiaServiceDate() {
-        BuggySchedule.Journey journey = find("2026-12-01T07:50", "Block F", "Block N");
-        long[] times = journey.scheduledMillis();
-        assertEquals(3, journey.trip);
-        assertEquals(java.time.Instant.parse("2026-11-30T23:47:00Z").toEpochMilli(), times[1]);
-        assertEquals(0, times[2]); // Trip 3 skips East Gate between Block D and Block F.
-        assertEquals(java.time.Instant.parse("2026-12-01T00:00:00Z").toEpochMilli(), times[3]);
-    }
 }

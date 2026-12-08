@@ -7,9 +7,6 @@
 <style>
 html, body { margin: 0; width: 100%; height: 100%; background: #eaf2e6; }
 svg { display: block; width: 100%; height: 100%; }
-body { display: flex; flex-direction: column; }
-svg { flex: 1; min-height: 0; }
-#estimateStatus { margin: 0; padding: 6px 10px; color: #075e52; background: #f0faf5; font: 14px system-ui; }
 .building-label, .gate, .lake { text-anchor: middle; paint-order: stroke; stroke-linejoin: round; }
 .building-label { font: 600 17px system-ui; fill: #495d56; stroke: #f0f5eb; stroke-width: 3px; }
 .gate { font: 700 17px system-ui; fill: #37594f; stroke: #f0f5eb; stroke-width: 4px; }
@@ -154,14 +151,7 @@ M416 762 C432 770 448 771 466 779 C484 786 497 783 511 792 L545 812 Q563 819 564
     <rect class="square" x="-30" y="-30" width="60" height="60" rx="5"/>
     <text class="pin-number two-letter" y="10">SC</text>
 </a>
-<!-- The icon stays inside the zoomable map. Taps pass through to the stop markers. -->
-<g id="buggyIcon" display="none" pointer-events="none" aria-label="Illustrative buggy">
-    <rect x="-21" y="-15" width="42" height="29" rx="7" fill="#ffdc78" stroke="#29433d" stroke-width="3"/>
-    <path d="M-14 -8 H6 L11 1 H-14 Z" fill="#385751"/>
-    <circle cx="-12" cy="14" r="5" fill="#29433d"/><circle cx="12" cy="14" r="5" fill="#29433d"/>
-</g>
 </svg>
-<p id="estimateStatus" hidden></p>
 <script>
 // Called by CampusMapFragment after a marker tap or a dropdown selection.
 function highlightStop(number, boarding, destination) {
@@ -177,79 +167,6 @@ function highlightStop(number, boarding, destination) {
     if (window.visualViewport && window.visualViewport.scale > 1) {
         selected.scrollIntoView({block: "center", inline: "center"});
     }
-}
-
-// Roadside points near B, D, EG, F, L, N and SC. The stop pins themselves are approximate.
-const roadsidePoints = ["925 775", "1157 617", "1275 652", "1176 422", "775 163", "493 340", "129 710"];
-// Each section follows the illustrated roads from one stop to the next in timetable order.
-const roadSections = [
-    "V804 H972 L975 729 Q974 690 1023 679 Q1045 674 1070 672 L1069 657 Q1060 618 1084 617 H1157",
-    "H1186 Q1197 618 1201 629 Q1214 653 1222 653 L1260 630 L1275 652",
-    "L1208 531 Q1182 480 1181 451 L1176 422",
-    "L1166 360 Q1155 323 1105 263 Q1047 181 900 168 Q836 156 775 163",
-    "Q677 163 581 199 Q507 225 463 281 L501 291 Q514 296 504 311 L493 340",
-    "L472 391 Q459 416 455 428 L399 556 Q395 568 386 566 L336 552 L304 700 L289 776 L240 725 Q236 721 217 720 L129 710"
-];
-
-function placeBuggy(previousStop, nextStop, progress) {
-    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    let route = "M" + roadsidePoints[previousStop];
-    for (let stop = previousStop; stop < nextStop; stop++) {
-        route += " " + roadSections[stop];
-    }
-    path.setAttribute("d", route);
-    const point = path.getPointAtLength(progress * path.getTotalLength());
-    const buggyIcon = document.getElementById("buggyIcon");
-    buggyIcon.setAttribute("transform", "translate(" + point.x + " " + point.y + ")");
-    buggyIcon.setAttribute("display", "inline");
-}
-
-function updateEstimate(times, boarding, destination, now) {
-    const status = document.getElementById("estimateStatus");
-    status.hidden = false;
-    status.textContent = "Insufficient timetable information to estimate a position.";
-    document.getElementById("buggyIcon").setAttribute("display", "none");
-    if (!times || times.length !== roadsidePoints.length || boarding < 0 ||
-            destination <= boarding || !times[boarding] || !times[destination]) return;
-
-    const served = [];
-    for (let stop = 0; stop < times.length; stop++) {
-        if (times[stop] === 0) continue;
-        if (served.length && times[stop] <= times[served[served.length - 1]]) return;
-        served.push(stop);
-    }
-    const minutes = Math.ceil((times[boarding] - now) / 60000);
-    const eta = "Boarding in " + minutes + (minutes === 1 ? " minute." : " minutes.");
-    if (now < times[served[0]]) {
-        status.textContent = "Trip has not started. " + eta;
-    } else if (now > times[served[served.length - 1]]) {
-        status.textContent = "This scheduled trip has finished.";
-    } else if (now > times[destination]) {
-        status.textContent = "The scheduled arrival time at your destination has passed.";
-    } else {
-        for (let i = 1; i < served.length; i++) {
-            const previous = served[i - 1];
-            const next = served[i];
-            if (now > times[next]) continue;
-            // Only served stops set the timing, even if the road passes a skipped marker.
-            const fraction = (now - times[previous]) / (times[next] - times[previous]);
-            placeBuggy(previous, next, Math.max(0, Math.min(1, fraction)));
-            if (now < times[boarding]) status.textContent = eta;
-            else if (now === times[boarding]) status.textContent = "Scheduled boarding time now.";
-            else if (now === times[destination]) status.textContent = "Scheduled arrival at your destination now.";
-            else status.textContent = "Scheduled boarding time passed. En route to your destination.";
-            return;
-        }
-    }
-}
-
-function startEstimate(times, boarding, destination) {
-    clearInterval(window.estimateTimer);
-    function tick() {
-        updateEstimate(times, boarding, destination, Date.now());
-    }
-    tick();
-    window.estimateTimer = setInterval(tick, 1000);
 }
 </script>
 </body>

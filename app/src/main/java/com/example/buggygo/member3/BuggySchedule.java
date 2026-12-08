@@ -46,28 +46,11 @@ public final class BuggySchedule {
         public final String from, to;
         public final LocalDate date;
         public final LocalTime boarding, arrival;
-        private final int[] stopTimes;
-
-        /** Dated Malaysia times for the selected trip; zero means the trip skips that stop. */
-        public long[] scheduledMillis() {
-            long[] times = new long[stopTimes.length];
-            for (int i = 0; i < times.length; i++) {
-                int hhmm = stopTimes[i];
-                if (hhmm < 0 || hhmm > 2359 || hhmm % 100 >= 60) return new long[0];
-                if (hhmm != 0) {
-                    times[i] = date.atTime(hhmm / 100, hhmm % 100).atZone(CAMPUS_ZONE)
-                            .toInstant().toEpochMilli();
-                }
-            }
-            return times;
-        }
-
         public long durationMinutes() {
             return Duration.between(boarding, arrival).toMinutes();
         }
 
         private Journey(int trip, int from, int to, LocalDate date, int[] row) {
-            stopTimes = row.clone();
             int boarding = row[from];
             int arrival = row[to];
             this.trip = trip;
