@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UTAR Kampar Campus buggy stops</title>
+<style>
+html, body { margin: 0; width: 100%; height: 100%; background: #eaf2e6; }
+svg { display: block; width: 100%; height: 100%; }
+.building-label, .gate, .lake { text-anchor: middle; paint-order: stroke; stroke-linejoin: round; }
+.building-label { font: 600 17px system-ui; fill: #495d56; stroke: #f0f5eb; stroke-width: 3px; }
+.gate { font: 700 17px system-ui; fill: #37594f; stroke: #f0f5eb; stroke-width: 4px; }
+.lake { font: italic 38px Georgia, serif; fill: #2d7774; stroke: #c2e7dc; stroke-width: 3px; }
+a { cursor: pointer; text-decoration: none; }
+.hit { fill: transparent; }
+.halo { fill: none; }
+.disc { fill: white; stroke: #116b5e; stroke-width: 5; }
+.square { display: none; }
+.pin-number { text-anchor: middle; font: 750 35px system-ui; fill: #075e52; }
+.two-letter { font-size: 30px; }
+a[aria-current] .halo { fill: #91cdb7; stroke: #075e52; stroke-width: 2; }
+a[aria-current] .disc, .boarding .disc { fill: #075e52; stroke: white; }
+a[aria-current] .pin-number, .boarding .pin-number, .destination .pin-number { fill: white; }
+.destination .disc { display: none; }
+.destination .square { display: inline; fill: #63378a; stroke: white; stroke-width: 5; }
+</style>
+</head>
+<body>
+<svg preserveAspectRatio="xMidYMid meet" viewBox="60 108 1280 905" xmlns="http://www.w3.org/2000/svg" aria-labelledby="mapTitle">
+<title id="mapTitle">UTAR Kampar Campus, with seven approximate buggy stops</title>
+<defs>
+<path id="roads" d="M278 876 Q269 857 280 811 L304 700 L335 554 Q353 470 393 405 Q423 324 463 281 Q507 225 581 199 Q746 139 900 168 Q1047 181 1105 263 Q1155 323 1166 360 L1181 451 Q1182 480 1208 531 L1278 658
+M286 794 Q286 801 312 809 L422 848 L569 927 Q592 939 647 953 Q746 981 849 971 Q926 969 957 913 Q975 882 975 850 L975 729 Q974 690 1023 679 Q1063 667 1121 672 L1187 676 Q1206 676 1223 660 L1267 633
+M277 853 Q281 829 300 832 Q350 839 396 845 Q413 846 427 851
+M289 776 L240 725 Q236 721 217 720 L117 709 Q106 709 107 689 L107 647
+M336 552 L386 566 Q395 568 399 556 L455 428 Q459 416 472 391 L504 311 Q514 296 501 291 L464 278
+M393 403 L450 427 M451 436 L514 466 Q536 474 533 454 Q532 443 508 439
+M396 561 Q391 571 405 578 L464 606 Q479 614 486 596 L529 485 Q536 467 530 455
+M642 191 L655 219 M651 207 L746 185
+M846 164 L840 197 M921 173 L916 190 L849 190
+M1158 342 Q1149 346 1147 361 M1147 390 Q1155 393 1170 389
+M1158 342 Q1177 347 1190 320
+M1146 363 A13 13 0 1 0 1147 389 A13 13 0 1 0 1146 363
+M974 729 Q976 681 1043 646 Q1063 640 1069 655 L1070 667 M1069 657 Q1060 618 1084 617 L1186 617 Q1197 618 1201 629 Q1214 653 1222 653 L1258 630
+M967 699 Q949 702 931 718 Q925 722 925 734 L925 850 Q924 879 904 901 L914 925
+M926 804 L969 804
+M817 970 L818 946 L839 911 Q845 891 859 888 L881 888 Q893 890 903 910 L914 924 M840 909 L900 909"/>
+<path id="roofs" d="M508 378 L530 331 L570 350 L551 400 Z M527 306 L553 245 L615 267 L590 331 Z
+M409 568 L457 453 L485 465 L431 579 Z M449 593 L499 474 L524 484 L474 605 Z
+M697 226 L716 219 L734 222 L735 244 L715 243 Z M746 219 H787 V247 H746 Z M794 221 H836 V242 H794 Z M847 198 L917 195 L916 228 L846 229 Z
+M968 246 L981 238 L1020 262 L1008 274 Z M1008 277 L1023 265 L1054 297 L1041 310 Z M1044 313 L1062 299 L1087 339 L1070 348 Z
+M962 273 L983 261 L1004 277 L993 296 L973 300 Z M991 301 L1013 289 L1031 311 L1010 327 Z M1018 331 L1046 314 L1066 346 L1034 361 Z
+M1148 269 L1171 249 L1204 285 L1184 303 Z
+M1029 405 L1104 378 L1125 430 L1047 450 Z M1136 404 L1164 400 L1169 436 L1140 439 Z
+M1036 506 L1178 505 L1183 542 L1034 538 Z M1049 570 L1195 572 L1199 609 L1048 602 Z
+M941 681 L1014 617 L1032 638 L1030 656 L963 703 Z M827 739 H914 V766 H827 Z M833 824 H908 V867 Q876 881 834 864 Z
+M108 641 H123 V679 H108 Z"/>
+<g id="tree"><ellipse cx="2" cy="5" rx="9" ry="5" fill="#b9ceba"/><circle cy="-1" r="8" fill="#a9cbb0"/><circle cx="-2" cy="-3" r="5" fill="#bad6b9"/></g>
+<pattern id="ripples" patternUnits="userSpaceOnUse" width="78" height="43"><path d="M9 15q5 2 10 0t10 0" fill="none" stroke="#91c8bc" opacity=".45" stroke-width="1.5"/></pattern>
+<path id="waters" d="M608 534 Q604 457 616 395 Q623 344 653 333 Q684 326 689 304 Q707 238 736 271 Q754 300 778 299 Q810 301 826 310 Q843 306 851 299 Q867 302 869 288 Q873 268 891 261 Q902 256 905 267 Q915 284 891 302 Q878 307 873 322 Q856 308 843 337 Q835 350 836 354 Q847 361 854 348 Q862 331 871 344 Q873 352 881 356 L882 366 Q902 380 930 369 Q946 340 973 346 Q1015 342 1015 389 Q1013 405 1026 414 Q1030 424 1017 441 Q1009 461 1033 471 Q1015 511 1024 550 Q1036 592 1000 619 L947 673 Q935 685 938 698 Q920 704 917 722 L915 729 Q876 722 830 734 Q819 760 825 799 L824 858 Q823 877 811 866 Q799 855 790 887 Q777 926 742 949 Q731 956 704 952 L663 944 Q656 931 635 926 Q578 901 578 870 Q576 828 631 815 Q649 811 633 800 Q617 788 594 783 Q572 758 600 761 Q627 765 647 766 Q665 770 679 783 Q702 799 713 779 Q726 771 745 759 Q768 747 751 721 Q728 686 745 682 Q774 680 768 665 Q764 656 747 664 Q730 659 724 678 Q712 706 679 719 Q646 730 620 735 Q592 741 584 720 Q565 684 583 653 L599 630 Q611 614 616 589 Q620 580 615 566 Q609 548 608 534 Z
+M416 762 C432 770 448 771 466 779 C484 786 497 783 511 792 L545 812 Q563 819 564 828 L562 860 Q561 887 541 879 L478 862 Q451 848 422 828 Q413 824 412 814 Q412 805 407 796 Q402 788 406 776 Q410 758 416 762 Z"/>
+</defs>
+<rect x="60" y="108" width="1280" height="905" fill="#eaf2e6"/>
+<path d="M335 555 L387 566 L448 428 L394 409 Q357 474 335 555 Z M398 397 Q422 329 462 286 L503 302 L456 416 Z M186 610 L209 614 L195 700 L166 696 Z M229 610 L299 623 L280 707 L211 695 Z M989 719 Q1002 690 1062 684 L1090 686 L1093 724 Z M1082 631 H1188 L1204 656 L1083 660 Z M933 730 Q942 714 962 715 L962 793 H935 Z M306 797 L327 704 L365 718 L347 812 Z" fill="#d2e5cb"/>
+<use href="#waters" fill="#c2e7dc" stroke="#99cbbd" stroke-width="2"/>
+<use href="#waters" fill="url(#ripples)"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round"><use href="#roads" stroke="#b5c0b9" stroke-width="13"/><use href="#roads" stroke="#fffefa" stroke-width="9"/></g>
+<use href="#roofs" transform="translate(3 5)" fill="#b6c8bd"/>
+<use href="#roofs" fill="#d5ded6" stroke="#a5b7ab" stroke-width="1.8" stroke-linejoin="round"/>
+<g fill="none" stroke="#fbfff8" stroke-width="2"><path d="M238 617l55 11-15 70-56-11z M230 653l55 11"/><circle cx="258" cy="659" r="8"/></g>
+<g><use href="#tree" x="370" y="500"/>
+<use href="#tree" x="383" y="475"/>
+<use href="#tree" x="420" y="367"/>
+<use href="#tree" x="438" y="334"/>
+<use href="#tree" x="610" y="254"/>
+<use href="#tree" x="627" y="235"/>
+
+<use href="#tree" x="1045" y="706"/>
+<use href="#tree" x="1070" y="695"/>
+
+<use href="#tree" x="777" y="926"/>
+
+<use href="#tree" x="566" y="859"/>
+<use href="#tree" x="517" y="748"/>
+<use href="#tree" x="391" y="688"/>
+<use href="#tree" x="351" y="747"/>
+<use href="#tree" x="197" y="748"/>
+<use href="#tree" x="1069" y="218"/>
+<use href="#tree" x="1094" y="237"/>
+<use href="#tree" x="1184" y="561"/>
+<use href="#tree" x="1226" y="698"/></g>
+<text class="lake" x="823" y="530">Lake 18</text><text class="lake" x="483" y="831">Lake 19</text>
+<text class="building-label" x="550" y="414">Dewan Tun Dr Ling Liong Sik</text>
+<text class="building-label" x="481" y="626">Faculty of ICT</text>
+<text class="building-label" x="887" y="246">Student Pavilion II</text>
+<text class="building-label" x="1048" y="370">Lecture Complex I</text>
+<text class="building-label" x="1076" y="465">Library</text>
+<text class="building-label" x="1191" y="469">Administration</text>
+<text class="building-label" x="1113" y="599">Faculty of Science</text>
+<text class="building-label" x="982" y="674">Student Pavilion I</text>
+<text class="building-label" x="858" y="729">Learning Complex I</text>
+<text class="building-label" x="869" y="850">Heritage Hall</text>
+<text class="building-label" x="259" y="665">Football field</text>
+<path d="M266 871l24-7" stroke="#59796e" stroke-width="5"/><text class="gate" x="271" y="910">South Gate</text>
+<a id="stop1" href="buggystop:1" aria-label="Block B" transform="translate(871 775)">
+    <circle class="hit" r="53"/>
+    <circle class="halo" r="42"/>
+    <circle class="disc" r="32"/>
+    <rect class="square" x="-30" y="-30" width="60" height="60" rx="5"/>
+    <text class="pin-number" y="12">B</text>
+</a>
+<a id="stop2" href="buggystop:2" aria-label="Block D" transform="translate(1157 619)">
+    <circle class="hit" r="53"/>
+    <circle class="halo" r="42"/>
+    <circle class="disc" r="32"/>
+    <rect class="square" x="-30" y="-30" width="60" height="60" rx="5"/>
+    <text class="pin-number" y="12">D</text>
+</a>
+<a id="stop3" href="buggystop:3" aria-label="EAST GATE" transform="translate(1273 657)">
+    <circle class="hit" r="53"/>
+    <circle class="halo" r="42"/>
+    <circle class="disc" r="32"/>
+    <rect class="square" x="-30" y="-30" width="60" height="60" rx="5"/>
+    <text class="pin-number two-letter" y="10">EG</text>
+</a>
+<a id="stop4" href="buggystop:4" aria-label="Block F" transform="translate(1171 422)">
+    <circle class="hit" r="53"/>
+    <circle class="halo" r="42"/>
+    <circle class="disc" r="32"/>
+    <rect class="square" x="-30" y="-30" width="60" height="60" rx="5"/>
+    <text class="pin-number" y="12">F</text>
+</a>
+<a id="stop5" href="buggystop:5" aria-label="Block L" transform="translate(775 197)">
+    <circle class="hit" r="53"/>
+    <circle class="halo" r="42"/>
+    <circle class="disc" r="32"/>
+    <rect class="square" x="-30" y="-30" width="60" height="60" rx="5"/>
+    <text class="pin-number" y="12">L</text>
+</a>
+<a id="stop6" href="buggystop:6" aria-label="Block N" transform="translate(500 340)">
+    <circle class="hit" r="53"/>
+    <circle class="halo" r="42"/>
+    <circle class="disc" r="32"/>
+    <rect class="square" x="-30" y="-30" width="60" height="60" rx="5"/>
+    <text class="pin-number" y="12">N</text>
+</a>
+<a id="stop7" href="buggystop:7" aria-label="Sport Complex Car Park" transform="translate(129 711)">
+    <circle class="hit" r="53"/>
+    <circle class="halo" r="42"/>
+    <circle class="disc" r="32"/>
+    <rect class="square" x="-30" y="-30" width="60" height="60" rx="5"/>
+    <text class="pin-number two-letter" y="10">SC</text>
+</a>
+</svg>
+<script>
+// Called by CampusMapFragment after a marker tap or a dropdown selection.
+function highlightStop(number, boarding, destination) {
+    const selected = document.getElementById("stop" + number);
+    const previous = document.querySelector("[aria-current]");
+    if (previous) previous.removeAttribute("aria-current");
+    selected.setAttribute("aria-current", "location");
+
+    const start = document.getElementById("stop" + boarding);
+    const end = document.getElementById("stop" + destination);
+    if (start) start.classList.add("boarding");
+    if (end) end.classList.add("destination");
+    if (window.visualViewport && window.visualViewport.scale > 1) {
+        selected.scrollIntoView({block: "center", inline: "center"});
+    }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:theme="@android:style/Theme.Material.Light.NoActionBar"
+    android:background="#F8FAFC"
+    android:orientation="vertical">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="64dp"
+        android:background="#0F766E"
+        android:gravity="center_vertical">
+        <android.widget.Button
+            android:id="@+id/m3_back"
+            android:layout_width="56dp"
+            android:layout_height="48dp"
+            android:text="‹"
+            android:textSize="28sp"
+            android:textColor="#FFFFFF"
+            android:contentDescription="@string/m3_back"
+            android:background="?android:attr/selectableItemBackground" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/m3_planner"
+            android:textStyle="bold"
+            android:textSize="20sp"
+            android:textColor="#FFFFFF" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/m3_from" />
+
+            <android.widget.Button
+                android:id="@+id/m3_from"
+                style="@style/M3Selector"
+                android:drawableEnd="@drawable/m3_down" />
+
+            <android.widget.Button
+                android:id="@+id/m3_swap"
+                android:layout_width="64dp"
+                android:layout_height="48dp"
+                android:layout_gravity="center_horizontal"
+                android:text="↓↑"
+                android:textColor="#0F766E"
+                android:background="?android:attr/selectableItemBackground"
+                android:contentDescription="@string/m3_swap" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/m3_to" />
+
+            <android.widget.Button
+                android:id="@+id/m3_to"
+                style="@style/M3Selector"
+                android:drawableEnd="@drawable/m3_down" />
+
+            <android.widget.Button
+                android:id="@+id/m3_find"
+                style="@style/M3Button"
+                android:text="@string/m3_find" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/m3_card"
+                android:padding="14dp"
+                android:layout_marginTop="16dp"
+                android:id="@+id/m3_result"
+                android:visibility="gone">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/m3_suggested"
+                    android:id="@+id/m3_title"
+                    android:background="@drawable/m3_heading"
+                    android:padding="12dp"
+                    android:textStyle="bold"
+                    android:drawableStart="@drawable/m3_suggested"
+                    android:drawablePadding="12dp"
+                    android:gravity="center_vertical" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="52dp"
+                    android:gravity="center_vertical">
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:text="@string/m3_boarding"
+                        android:drawableStart="@drawable/m3_boarding"
+                        android:drawablePadding="12dp"
+                        android:gravity="center_vertical" />
+
+                    <TextView
+                        android:id="@+id/m3_boarding"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="52dp"
+                    android:gravity="center_vertical">
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:text="@string/m3_arrival"
+                        android:drawableStart="@drawable/m3_arrival"
+                        android:drawablePadding="12dp"
+                        android:gravity="center_vertical" />
+
+                    <TextView
+                        android:id="@+id/m3_arrival"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="52dp"
+                    android:gravity="center_vertical">
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:text="@string/m3_duration"
+                        android:drawableStart="@drawable/m3_duration"
+                        android:drawablePadding="12dp"
+                        android:gravity="center_vertical" />
+
+                    <TextView
+                        android:id="@+id/m3_duration"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textStyle="bold" />
+                </LinearLayout>
+                <android.widget.Button
+                    android:id="@+id/m3_view_map"
+                    style="@style/M3Secondary"
+                    android:text="@string/m3_view_map" />
+            </LinearLayout>
+
+            <android.widget.Button
+                android:id="@+id/m3_reminder"
+                style="@style/M3Secondary"
+                android:text="@string/m3_reminder" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/m3_choose"
+                android:id="@+id/m3_status"
+                android:accessibilityLiveRegion="polite"
+                android:layout_marginTop="16dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/m3_info"
+                android:textSize="12sp"
+                android:layout_marginTop="14dp" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
