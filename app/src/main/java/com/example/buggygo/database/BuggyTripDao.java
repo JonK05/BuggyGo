@@ -24,6 +24,9 @@ public interface BuggyTripDao {
     @Query("SELECT * FROM buggy_trips WHERE stopName = :stop AND operatingDay = :day ORDER BY hour, minute")
     List<BuggyTrip> getTripsForStopDay(String stop, String day);
 
+    @Query("SELECT * FROM buggy_trips WHERE operatingDay = :day ORDER BY tripNumber")
+    List<BuggyTrip> getTripsForDay(String day);
+
     @Query("SELECT COUNT(*) FROM buggy_trips")
     int getTripCount();
 
