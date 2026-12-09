@@ -27,6 +27,8 @@
             android:name=".member3.JourneyPlannerActivity"
             android:exported="false"/>
 
+        <activity android:name=".TimetableActivity" android:exported="false" />
+
         <activity
             android:name=".CampusMapActivity"
             android:exported="false"/>

@@ -10,7 +10,11 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.buggygo.member3.CampusMapFragment;
 
 /** Hosts the same campus map used in the planner, without inventing a journey. */
-public final class CampusMapActivity extends AppCompatActivity {
+public final class CampusMapActivity extends AppCompatActivity implements CampusMapFragment.TimetableHost {
+    @Override public void openTimetable(String stop) {
+        startActivity(TimetableActivity.forStop(this, stop));
+    }
+
     static Intent forStop(Context context, @Nullable String stop) {
         if (stop == null || stop.trim().isEmpty()) {
             stop = new FavouriteStopStore(context).getPreferred();

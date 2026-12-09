@@ -8,7 +8,6 @@ import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.WindowCompat;
@@ -90,9 +89,8 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(new Intent(this, FavouriteStopsActivity.class));
             } else if (item.getItemId() == R.id.nav_map) {
                 startActivity(CampusMapActivity.forStop(this, dropdownStop.getText().toString()));
-            } else {
-                Toast.makeText(this, getString(R.string.member_unavailable, item.getTitle()),
-                        Toast.LENGTH_SHORT).show();
+            } else if (item.getItemId() == R.id.nav_timetable) {
+                openTimetable();
             }
             // This activity still represents Home when the user comes back.
             return false;
@@ -268,13 +266,15 @@ public class MainActivity extends AppCompatActivity {
         tvWeatherMessage.setText("Unable to load live weather. Check official service updates.");
     }
 
+    private void openTimetable() {
+        startActivity(TimetableActivity.forStop(this, dropdownStop.getText().toString()));
+    }
+
     private void setupQuickAccess() {
         MaterialCardView btnTimetable = findViewById(R.id.btnViewTimetable);
         MaterialCardView btnJourney = findViewById(R.id.btnPlanJourney);
 
-        btnTimetable.setOnClickListener(v ->
-                Toast.makeText(this, "Opening Full Timetable...", Toast.LENGTH_SHORT).show()
-        );
+        btnTimetable.setOnClickListener(v -> openTimetable());
         btnJourney.setOnClickListener(v ->
                 startActivity(new Intent(this, JourneyPlannerActivity.class))
         );

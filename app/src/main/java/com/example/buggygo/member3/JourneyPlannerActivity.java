@@ -14,9 +14,14 @@ import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.example.buggygo.R;
 import com.example.buggygo.ReminderActivity;
+import com.example.buggygo.TimetableActivity;
 
 public final class JourneyPlannerActivity extends AppCompatActivity
-        implements JourneyPlannerFragment.ReminderHost {
+        implements JourneyPlannerFragment.ReminderHost, CampusMapFragment.TimetableHost {
+
+    @Override public void openTimetable(String stop) {
+        startActivity(TimetableActivity.forStop(this, stop));
+    }
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);

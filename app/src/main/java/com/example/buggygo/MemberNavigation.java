@@ -4,7 +4,6 @@ import android.content.Intent;
 import android.graphics.Typeface;
 import android.view.View;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.IdRes;
 import androidx.annotation.Nullable;
@@ -48,10 +47,9 @@ final class MemberNavigation {
             activity.finish();
         });
 
-        TextView timetable = bar.findViewById(R.id.nav_timetable);
-        timetable.setOnClickListener(v -> Toast.makeText(activity,
-                activity.getString(R.string.member_unavailable, timetable.getText()),
-                Toast.LENGTH_SHORT).show());
+        bindTab(bar.findViewById(R.id.nav_timetable), selectedTab, v ->
+                activity.startActivity(TimetableActivity.forStop(activity, mapStop)
+                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)));
     }
 
     private static void bindTab(TextView tab, int selectedTab, View.OnClickListener open) {

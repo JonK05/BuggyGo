@@ -16,4 +16,9 @@
     <string name="home_service_date">%1$s · Malaysia time</string>
     <string name="home_hours">Due in %1$dh %2$dm</string>
     <string name="home_minutes">Due in %1$dm %2$ds</string>
+    <string name="tt_stop">Buggy stop</string>
+    <string name="tt_day">Operating day</string>
+    <string name="tt_loading">Loading timetable…</string>
+    <string name="tt_empty">No scheduled trips for this stop on this day.</string>
+    <string name="tt_trip_time">Trip %1$d · %2$s</string>
 </resources>
