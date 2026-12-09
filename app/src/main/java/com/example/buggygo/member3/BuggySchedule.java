@@ -1,21 +1,21 @@
 package com.example.buggygo.member3;
 
 import com.example.buggygo.database.BuggyTrip;
+import com.example.buggygo.database.CampusStops;
 import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 
 public final class BuggySchedule {
     public static final ZoneId CAMPUS_ZONE = ZoneId.of("Asia/Kuala_Lumpur");
-    public static final List<String> STOPS = Collections.unmodifiableList(Arrays.asList(
-            "Block B", "Block D", "EAST GATE", "Block F", "Block L", "Block N", "Sport Complex Car Park"));
+    public static final List<String> STOPS = CampusStops.ROUTE_ORDER;
+    public static final LocalDate FIRST_DAY = LocalDate.of(2026, 10, 12);
+    private static final LocalDate LAST_DAY = LocalDate.of(2026, 12, 31);
 
     public static final class Journey {
         public final int trip;
@@ -39,7 +39,12 @@ public final class BuggySchedule {
     }
 
     public static boolean covers(LocalDate date) {
-        return !date.isBefore(LocalDate.of(2026, 10, 12)) && !date.isAfter(LocalDate.of(2026, 12, 31));
+        return !date.isBefore(FIRST_DAY) && !date.isAfter(LAST_DAY);
+    }
+
+    public static boolean operates(DayOfWeek day, int trip) {
+        return trip > 0 && day.getValue() <= 5
+                && !(day == DayOfWeek.FRIDAY && trip >= 12 && trip <= 14);
     }
 
     static int[][] toTripTimes(List<BuggyTrip> records) {
@@ -48,12 +53,10 @@ public final class BuggySchedule {
         int[][] times = new int[lastTrip][STOPS.size()];
         for (BuggyTrip record : records) {
             if (record.tripNumber < 1) continue;
-            for (int stop = 0; stop < STOPS.size(); stop++) {
-                if (STOPS.get(stop).equalsIgnoreCase(record.stopName)) {
-                    // Missing stops stay zero. Official trip numbers start at one.
-                    times[record.tripNumber - 1][stop] = record.hour * 100 + record.minute;
-                    break;
-                }
+            int stop = STOPS.indexOf(CampusStops.canonicalName(record.stopName));
+            if (stop >= 0) {
+                // Missing stops stay zero. Official trip numbers start at one.
+                times[record.tripNumber - 1][stop] = record.hour * 100 + record.minute;
             }
         }
         return times;
@@ -61,15 +64,17 @@ public final class BuggySchedule {
 
     public static Journey next(String origin, String destination, LocalDateTime campusTime, int[][] tripTimes) {
         if (campusTime == null || tripTimes == null) return null;
-        int from = STOPS.indexOf(origin);
-        int to = STOPS.indexOf(destination);
+        int from = STOPS.indexOf(CampusStops.canonicalName(origin));
+        int to = STOPS.indexOf(CampusStops.canonicalName(destination));
         DayOfWeek day = campusTime.getDayOfWeek();
-        if (from < 0 || to <= from || !covers(campusTime.toLocalDate()) || day.getValue() > 5) return null;
+        if (from < 0 || to <= from || !covers(campusTime.toLocalDate())) return null;
 
         int earliest = campusTime.getHour() * 100 + campusTime.getMinute();
+        // Once the scheduled instant passes, Home and the planner must both advance.
+        if (campusTime.getSecond() != 0 || campusTime.getNano() != 0) earliest++;
         for (int i = 0; i < tripTimes.length; i++) {
             int trip = i + 1;
-            if (day == DayOfWeek.FRIDAY && trip >= 12 && trip <= 14) continue;
+            if (!operates(day, trip)) continue;
             int[] row = tripTimes[i];
             if (row == null || row.length != STOPS.size()) continue;
             int boarding = row[from];

@@ -51,12 +51,16 @@
                 android:layout_marginTop="6dp"
                 android:visibility="gone" />
 
-            <WebView
-                android:id="@+id/m3_plan"
+            <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="300dp"
-                android:layout_marginTop="12dp"
-                android:contentDescription="@string/m3_mapcaption" />
+                android:layout_marginTop="12dp">
+                <WebView
+                    android:id="@+id/m3_plan"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@string/m3_mapcaption" />
+            </FrameLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"

@@ -1,24 +1,31 @@
 package com.example.buggygo;
 
+import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
-import android.os.CountDownTimer;
+import android.util.Log;
+import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.WindowCompat;
 
+import com.example.buggygo.database.BuggyDatabase;
+import com.example.buggygo.member3.BuggySchedule;
+import com.example.buggygo.member3.JourneyPlannerActivity;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.card.MaterialCardView;
 
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Arrays;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Calendar;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -33,27 +40,16 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvWeatherTitle;
     private TextView tvWeatherMessage;
 
-    private CountDownTimer countDownTimer;
-
-    // Sample buggy schedules (int[]{hour, minute}) per campus stop
-    private final Map<String, List<int[]>> stopSchedules = new LinkedHashMap<>() {{
-        put("Block A", Arrays.asList(
-                new int[]{8, 30}, new int[]{10, 30}, new int[]{12, 30},
-                new int[]{14, 30}, new int[]{16, 30}, new int[]{18, 0}
-        ));
-        put("Block D (Library)", Arrays.asList(
-                new int[]{8, 40}, new int[]{10, 40}, new int[]{12, 40},
-                new int[]{14, 40}, new int[]{16, 40}, new int[]{18, 10}
-        ));
-        put("Student Pavilion", Arrays.asList(
-                new int[]{8, 50}, new int[]{10, 50}, new int[]{12, 50},
-                new int[]{14, 50}, new int[]{16, 50}, new int[]{18, 20}
-        ));
-        put("Main Gate", Arrays.asList(
-                new int[]{9, 0}, new int[]{11, 0}, new int[]{13, 0},
-                new int[]{15, 0}, new int[]{17, 0}, new int[]{18, 30}
-        ));
-    }};
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH);
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("EEE, d MMM yyyy", Locale.ENGLISH);
+    Clock clock = Clock.systemUTC();
+    private FavouriteStopStore favourites;
+    private HomeSchedule schedule;
+    private LocalDateTime displayedArrival;
+    private TextView tvArrivalDate;
+    private TextView preferenceHint;
+    private int loadVersion;
+    private final Runnable tick = this::refreshArrival;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -67,10 +63,40 @@ public class MainActivity extends AppCompatActivity {
         tvWeatherTitle = findViewById(R.id.tvWeatherTitle);
         tvWeatherMessage = findViewById(R.id.tvWeatherMessage);
 
-        setupGreeting();
-        setupStopDropdown();
+        tvArrivalDate = findViewById(R.id.tvArrivalDate);
+        preferenceHint = findViewById(R.id.preferenceHint);
+        favourites = new FavouriteStopStore(this);
+        findViewById(R.id.retryTimetable).setOnClickListener(v -> loadTimetable());
         setupQuickAccess();
+        setupNavigation();
         fetchWeatherAdvisory();
+    }
+
+    private void setupNavigation() {
+        // Android 15+ draws the status bar over the light Home header.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
+                    .setAppearanceLightStatusBars(true);
+        }
+
+        // The bell opens saved reminders without selecting a trip.
+        findViewById(R.id.btnNotifications).setOnClickListener(v ->
+                startActivity(new Intent(this, ReminderActivity.class)));
+
+        BottomNavigationView navigation = findViewById(R.id.bottomNav);
+        navigation.setOnItemSelectedListener(item -> {
+            if (item.getItemId() == R.id.nav_home) return true;
+            if (item.getItemId() == R.id.nav_favourites) {
+                startActivity(new Intent(this, FavouriteStopsActivity.class));
+            } else if (item.getItemId() == R.id.nav_map) {
+                startActivity(CampusMapActivity.forStop(this, dropdownStop.getText().toString()));
+            } else {
+                Toast.makeText(this, getString(R.string.member_unavailable, item.getTitle()),
+                        Toast.LENGTH_SHORT).show();
+            }
+            // This activity still represents Home when the user comes back.
+            return false;
+        });
     }
 
     private void setupGreeting() {
@@ -84,86 +110,109 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private void setupStopDropdown() {
-        List<String> stops = new ArrayList<>(stopSchedules.keySet());
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                this,
-                android.R.layout.simple_dropdown_item_1line,
-                stops
-        );
-        dropdownStop.setAdapter(adapter);
-
-        String defaultStop = stops.get(0);
-        dropdownStop.setText(defaultStop, false);
-        updateNextBuggyForStop(defaultStop);
-
-        dropdownStop.setOnItemClickListener((parent, view, position, id) -> {
-            String selectedStop = stops.get(position);
-            updateNextBuggyForStop(selectedStop);
-        });
+    @Override
+    protected void onResume() {
+        super.onResume();
+        setupGreeting();
+        loadTimetable();
     }
 
-    private void updateNextBuggyForStop(String stopName) {
-        if (countDownTimer != null) {
-            countDownTimer.cancel();
-        }
-
-        Calendar now = Calendar.getInstance();
-        List<int[]> schedules = stopSchedules.get(stopName);
-        if (schedules == null || schedules.isEmpty()) return;
-
-        Calendar targetCal = null;
-        for (int[] timePair : schedules) {
-            Calendar candidate = Calendar.getInstance();
-            candidate.set(Calendar.HOUR_OF_DAY, timePair[0]);
-            candidate.set(Calendar.MINUTE, timePair[1]);
-            candidate.set(Calendar.SECOND, 0);
-
-            if (candidate.after(now)) {
-                targetCal = candidate;
-                break;
-            }
-        }
-
-        if (targetCal == null) {
-            int[] firstTime = schedules.get(0);
-            targetCal = Calendar.getInstance();
-            targetCal.add(Calendar.DAY_OF_YEAR, 1);
-            targetCal.set(Calendar.HOUR_OF_DAY, firstTime[0]);
-            targetCal.set(Calendar.MINUTE, firstTime[1]);
-            targetCal.set(Calendar.SECOND, 0);
-        }
-
-        SimpleDateFormat sdf = new SimpleDateFormat("hh:mm a", Locale.getDefault());
-        tvNextArrivalTime.setText(sdf.format(targetCal.getTime()));
-
-        long millisUntilArrival = targetCal.getTimeInMillis() - now.getTimeInMillis();
-        startCountdown(millisUntilArrival);
+    @Override
+    protected void onPause() {
+        ++loadVersion;
+        tvCountdown.removeCallbacks(tick);
+        super.onPause();
     }
 
-    private void startCountdown(long millisInFuture) {
-        countDownTimer = new CountDownTimer(millisInFuture, 1000L) {
-            @Override
-            public void onTick(long millisUntilFinished) {
-                long totalMinutes = millisUntilFinished / 60000;
-                long hours = totalMinutes / 60;
-                long minutes = totalMinutes % 60;
-                long seconds = (millisUntilFinished / 1000) % 60;
-
-                if (hours > 0) {
-                    tvCountdown.setText("Arriving in " + hours + "h " + minutes + "m");
-                } else if (minutes > 0) {
-                    tvCountdown.setText("Arriving in " + minutes + " minutes (" + seconds + "s)");
-                } else {
-                    tvCountdown.setText("Arriving in " + seconds + " seconds");
+    private void loadTimetable() {
+        int version = ++loadVersion;
+        tvCountdown.removeCallbacks(tick);
+        dropdownStop.setEnabled(false);
+        findViewById(R.id.retryTimetable).setVisibility(View.GONE);
+        tvNextArrivalTime.setText(R.string.home_loading);
+        tvArrivalDate.setText(null);
+        tvCountdown.setText(null);
+        try {
+            BuggyDatabase db = BuggyDatabase.getInstance(this);
+            db.getQueryExecutor().execute(() -> {
+                try {
+                    db.ensureTimetable();
+                    HomeSchedule loaded = new HomeSchedule(db.buggyTripDao().getAllTrips());
+                    runOnUiThread(() -> {
+                        if (version == loadVersion) showTimetable(loaded);
+                    });
+                } catch (RuntimeException error) {
+                    Log.w("Home", "Could not read timetable", error);
+                    runOnUiThread(() -> {
+                        if (version == loadVersion) showTimetableError();
+                    });
                 }
-            }
+            });
+        } catch (RuntimeException error) {
+            Log.w("Home", "Could not open timetable", error);
+            showTimetableError();
+        }
+    }
 
-            @Override
-            public void onFinish() {
-                tvCountdown.setText("Buggy is arriving now!");
-            }
-        }.start();
+    private void showTimetableError() {
+        dropdownStop.setText("", false);
+        preferenceHint.setText(null);
+        tvNextArrivalTime.setText(R.string.home_no_time);
+        tvCountdown.setText(R.string.home_load_error);
+        findViewById(R.id.retryTimetable).setVisibility(View.VISIBLE);
+    }
+
+    private void showTimetable(HomeSchedule loaded) {
+        List<String> stops = loaded.stops();
+        if (stops.isEmpty()) {
+            showTimetableError();
+            return;
+        }
+        schedule = loaded;
+        displayedArrival = null;
+        favourites.setAvailableStops(stops);
+        String preferred = favourites.getPreferred();
+        // Display a fallback without silently saving it when the user removed their preference.
+        String selected = stops.contains(preferred) ? preferred : stops.get(0);
+        preferenceHint.setText(preferred == null ? R.string.home_default_hint
+                : selected.equals(preferred) ? R.string.home_preference_hint : R.string.home_unavailable_hint);
+        dropdownStop.setAdapter(new ArrayAdapter<>(this,
+                android.R.layout.simple_dropdown_item_1line, stops));
+        dropdownStop.setText(selected, false);
+        dropdownStop.setEnabled(true);
+        dropdownStop.setOnItemClickListener((parent, view, position, id) -> {
+            String stop = (String) parent.getItemAtPosition(position);
+            favourites.chooseFromHome(stop);
+            preferenceHint.setText(R.string.home_preference_hint);
+            refreshArrival();
+        });
+        refreshArrival();
+    }
+
+    private void refreshArrival() {
+        tvCountdown.removeCallbacks(tick);
+        LocalDateTime now = LocalDateTime.ofInstant(clock.instant(), BuggySchedule.CAMPUS_ZONE);
+        LocalDateTime next = schedule.next(dropdownStop.getText().toString(), now);
+        if (next == null) {
+            displayedArrival = null;
+            tvNextArrivalTime.setText(R.string.home_no_time);
+            tvArrivalDate.setText(null);
+            tvCountdown.setText(R.string.home_no_service);
+            return;
+        }
+        if (!next.equals(displayedArrival)) {
+            displayedArrival = next;
+            tvNextArrivalTime.setText(TIME.format(next));
+            tvArrivalDate.setText(getString(R.string.home_service_date, DATE.format(next)));
+        }
+        long seconds = (Duration.between(now, next).toMillis() + 999) / 1000;
+        if (seconds >= 3600) {
+            tvCountdown.setText(getString(R.string.home_hours, seconds / 3600, seconds / 60 % 60));
+        } else {
+            tvCountdown.setText(getString(R.string.home_minutes, seconds / 60, seconds % 60));
+        }
+        // Recheck the in-memory schedule at the next second, including when a trip rolls over.
+        tvCountdown.postDelayed(tick, 1000 - now.getNano() / 1_000_000);
     }
 
     private void fetchWeatherAdvisory() {
@@ -227,15 +276,7 @@ public class MainActivity extends AppCompatActivity {
                 Toast.makeText(this, "Opening Full Timetable...", Toast.LENGTH_SHORT).show()
         );
         btnJourney.setOnClickListener(v ->
-                Toast.makeText(this, "Opening Journey Planner...", Toast.LENGTH_SHORT).show()
+                startActivity(new Intent(this, JourneyPlannerActivity.class))
         );
-    }
-
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        if (countDownTimer != null) {
-            countDownTimer.cancel();
-        }
     }
 }

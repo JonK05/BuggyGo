@@ -1,0 +1,28 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/memberBottomNav"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:background="#FFFFFF" android:orientation="vertical">
+
+    <View android:layout_width="match_parent" android:layout_height="1dp"
+        android:background="#E2E8F0" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:baselineAligned="false">
+        <androidx.appcompat.widget.AppCompatButton
+            style="@style/MemberTab" android:id="@id/nav_home"
+            android:drawableTop="@drawable/ic_member_home_outline"
+            android:text="@string/member_home" />
+        <androidx.appcompat.widget.AppCompatButton
+            style="@style/MemberTab" android:id="@id/nav_timetable"
+            android:drawableTop="@drawable/ic_member_calendar_outline"
+            android:text="@string/member_timetable" />
+        <androidx.appcompat.widget.AppCompatButton
+            style="@style/MemberTab" android:id="@id/nav_map"
+            android:drawableTop="@drawable/ic_member_map_outline"
+            android:text="@string/member_map" />
+        <androidx.appcompat.widget.AppCompatButton
+            style="@style/MemberTab" android:id="@id/nav_favourites"
+            android:drawableTop="@drawable/ic_favourite_outline"
+            android:text="@string/member_favourites" />
+    </LinearLayout>
+</LinearLayout>

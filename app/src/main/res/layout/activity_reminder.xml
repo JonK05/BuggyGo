@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@color/screen_background">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:minHeight="64dp" android:gravity="center_vertical" android:paddingHorizontal="8dp"
+        android:background="@color/member_teal" android:orientation="horizontal">
+        <ImageButton android:id="@+id/btnBack"
+            android:layout_width="48dp" android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/reminder_back" android:src="@drawable/ic_member_back" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="12dp" android:text="@string/reminder_title"
+            android:textColor="@color/white" android:textSize="22sp" android:textStyle="bold" />
+    </LinearLayout>
+
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:fillViewport="true">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:paddingHorizontal="20dp"
+            android:paddingTop="28dp" android:paddingBottom="20dp">
+
+            <TextView android:id="@+id/noTrip" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:text="@string/reminder_no_trip"
+                android:textColor="@color/dark_text" android:visibility="gone" />
+
+            <LinearLayout android:id="@+id/reminderForm" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:background="@drawable/bg_reminder_card"
+                    android:paddingHorizontal="1dp" android:paddingTop="1dp" android:paddingBottom="12dp">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:background="@drawable/bg_reminder_heading" android:paddingHorizontal="14dp"
+                        android:minHeight="44dp" android:gravity="center_vertical"
+                        app:drawableStartCompat="@drawable/ic_bus" app:drawableTint="@color/member_teal"
+                        android:drawablePadding="10dp" android:text="@string/reminder_selected"
+                        android:textColor="@color/dark_text" android:textStyle="bold" android:textSize="16sp" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:orientation="horizontal" android:gravity="center_vertical"
+                        android:paddingHorizontal="14dp" android:minHeight="40dp">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            app:drawableStartCompat="@drawable/ic_location" android:drawablePadding="10dp"
+                            app:drawableTint="@color/member_teal" android:gravity="center_vertical"
+                            android:text="@string/reminder_stop" android:textColor="@color/dark_text" />
+                        <TextView android:id="@+id/tvSelectedTrip" android:layout_width="0dp"
+                            android:layout_weight="1" android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp" android:gravity="end"
+                            android:textColor="@color/dark_text" android:textStyle="bold" />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:orientation="horizontal" android:gravity="center_vertical"
+                        android:paddingHorizontal="14dp" android:minHeight="40dp">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            app:drawableStartCompat="@drawable/ic_clock" android:drawablePadding="10dp"
+                            app:drawableTint="@color/member_teal" android:gravity="center_vertical"
+                            android:text="@string/reminder_time" android:textColor="@color/dark_text" />
+                        <TextView android:id="@+id/tvTime" android:layout_width="0dp"
+                            android:layout_weight="1" android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp" android:gravity="end"
+                            android:textColor="@color/dark_text" android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:minHeight="40dp" android:orientation="horizontal" android:gravity="center_vertical">
+                    <TextView android:id="@+id/tvDate" android:layout_width="0dp"
+                        android:layout_weight="1" android:layout_height="wrap_content"
+                        android:textColor="#52647B" android:textSize="12sp" />
+                    <Button android:id="@+id/editDemo" style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="@string/reminder_edit_demo" android:textColor="@color/member_teal"
+                        android:visibility="gone" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/demoControls" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:orientation="horizontal"
+                    android:visibility="gone">
+                    <Button android:id="@+id/btnDate" style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="3dp" android:text="@string/reminder_date_button"
+                        android:textColor="@color/member_teal" app:strokeColor="@color/member_teal" />
+                    <Button android:id="@+id/btnTime" style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="3dp" android:text="@string/reminder_time_button"
+                        android:textColor="@color/member_teal" app:strokeColor="@color/member_teal" />
+                </LinearLayout>
+
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp" android:text="@string/reminder_offset"
+                    android:textStyle="bold" android:textSize="17sp" android:textColor="@color/dark_text" />
+                <RadioGroup android:id="@+id/radioMinutes" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_reminder_card" android:orientation="vertical"
+                    android:padding="6dp">
+                    <com.google.android.material.radiobutton.MaterialRadioButton
+                        android:id="@+id/rb5" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:minHeight="48dp"
+                        app:buttonTint="@color/member_teal" android:text="@string/reminder_five"
+                        android:textColor="@color/dark_text" />
+                    <com.google.android.material.radiobutton.MaterialRadioButton
+                        android:id="@+id/rb10" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:minHeight="48dp"
+                        app:buttonTint="@color/member_teal" android:text="@string/reminder_ten"
+                        android:textColor="@color/dark_text" />
+                </RadioGroup>
+
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnSetReminder"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:minHeight="56dp" android:layout_marginTop="20dp"
+                    android:text="@string/reminder_set" android:textStyle="bold" android:textSize="15sp"
+                    android:textColor="@color/white" app:backgroundTint="@color/member_teal"
+                    app:cornerRadius="9dp" />
+            </LinearLayout>
+
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="26dp" android:layout_marginBottom="12dp"
+                android:text="@string/reminder_mine" android:textStyle="bold"
+                android:textSize="17sp" android:textColor="@color/dark_text" />
+            <TextView android:id="@+id/tvEmpty" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:background="@drawable/bg_reminder_card"
+                android:text="@string/reminder_empty" android:padding="16dp" android:textColor="#52647B" />
+            <LinearLayout android:id="@+id/reminderContainer" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical" />
+        </LinearLayout>
+    </ScrollView>
+
+    <include layout="@layout/member_bottom_nav" />
+</LinearLayout>

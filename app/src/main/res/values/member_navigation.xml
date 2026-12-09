@@ -1,0 +1,26 @@
+<resources>
+    <color name="member_teal">#0F766E</color>
+    <string name="member_home">Home</string>
+    <string name="member_timetable">Timetable</string>
+    <string name="member_map">Map</string>
+    <string name="member_favourites">Favourites</string>
+    <string name="member_unavailable">%1$s is not connected yet.</string>
+
+    <style name="MemberTab" parent="Widget.AppCompat.Button.Borderless">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">72dp</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:paddingHorizontal">4dp</item>
+        <item name="android:paddingVertical">12dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:drawablePadding">4dp</item>
+        <item name="android:drawableTint">@color/member_tab_tint</item>
+        <item name="android:textColor">@color/member_tab_tint</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+</resources>

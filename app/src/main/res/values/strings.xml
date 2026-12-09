@@ -3,4 +3,17 @@
     <string name="greeting_morning">Good Morning!</string>
     <string name="greeting_afternoon">Good Afternoon!</string>
     <string name="greeting_evening">Good Evening!</string>
+    <string name="home_choose_stop">Choose preferred buggy stop</string>
+    <string name="home_next_buggy">Next Scheduled Buggy</string>
+    <string name="home_preference_hint">Choosing a stop saves it as your preferred stop in Favourites.</string>
+    <string name="home_default_hint">Showing the first stop. Choose a stop to save it as your favourite and preferred stop.</string>
+    <string name="home_unavailable_hint">Your preferred stop is missing from this timetable. Showing the first stop instead.</string>
+    <string name="home_loading">Loading…</string>
+    <string name="home_no_time">—</string>
+    <string name="home_load_error">Could not load the campus timetable.</string>
+    <string name="home_retry">Try again</string>
+    <string name="home_no_service">No later trips for this stop in the published timetable.</string>
+    <string name="home_service_date">%1$s · Malaysia time</string>
+    <string name="home_hours">Due in %1$dh %2$dm</string>
+    <string name="home_minutes">Due in %1$dm %2$ds</string>
 </resources>

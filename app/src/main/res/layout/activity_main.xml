@@ -4,6 +4,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
     android:background="@color/bg_screen">
 
     <ScrollView
@@ -58,10 +59,14 @@
                         android:textSize="12sp" />
                 </LinearLayout>
 
-                <ImageView
+                <ImageButton
                     android:id="@+id/btnNotifications"
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:padding="10dp"
+                    android:scaleType="fitCenter"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/reminder_mine"
                     android:src="@drawable/ic_notifications"
                     app:tint="@color/text_dark" />
             </LinearLayout>
@@ -155,10 +160,19 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="none"
-                    android:text="Block A"
+                    android:saveEnabled="false"
+                    android:contentDescription="@string/home_choose_stop"
                     android:textColor="@color/text_dark"
                     android:textStyle="bold" />
             </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                android:id="@+id/preferenceHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textColor="@color/text_muted"
+                android:textSize="12sp" />
 
             <!-- Next Scheduled Buggy Card -->
             <com.google.android.material.card.MaterialCardView
@@ -190,42 +204,30 @@
                         android:layout_weight="1"
                         android:orientation="vertical">
 
-                        <LinearLayout
+                        <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:text="Next Scheduled Buggy"
-                                android:textColor="@android:color/white"
-                                android:textSize="14sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:background="@color/teal_dark"
-                                android:paddingHorizontal="10dp"
-                                android:paddingVertical="4dp"
-                                android:text="SAMPLE DATA"
-                                android:textColor="@android:color/white"
-                                android:textSize="10sp"
-                                android:textStyle="bold" />
-                        </LinearLayout>
+                            android:text="@string/home_next_buggy"
+                            android:textColor="@android:color/white"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
 
                         <TextView
                             android:id="@+id/tvNextArrivalTime"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
-                            android:text="10:30 AM"
+                            android:text="@string/home_loading"
                             android:textColor="@android:color/white"
                             android:textSize="32sp"
                             android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvArrivalDate"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textColor="@android:color/white"
+                            android:textSize="13sp" />
 
                         <LinearLayout
                             android:layout_width="wrap_content"
@@ -245,10 +247,18 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="6dp"
-                                android:text="Arriving in 15 minutes"
                                 android:textColor="@android:color/white"
                                 android:textSize="13sp" />
                         </LinearLayout>
+
+                        <Button
+                            android:id="@+id/retryTimetable"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/home_retry"
+                            android:textColor="@android:color/white"
+                            android:visibility="gone" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
