@@ -43,7 +43,9 @@ public final class ReminderScheduler {
         if (item.id == 0) {
             for (ReminderItem saved : ReminderStore.getAll(context)) {
                 if (item.matches(saved)) {
-                    item = saved;
+                    if (saved.delivered) return false;
+                    // Keep the alarm identity but use the current timetable spelling and time.
+                    item.id = saved.id;
                     break;
                 }
             }

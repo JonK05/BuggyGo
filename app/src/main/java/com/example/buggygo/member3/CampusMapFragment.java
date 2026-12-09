@@ -8,8 +8,10 @@ import android.webkit.WebViewClient;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import com.example.buggygo.R;
+import com.example.buggygo.database.CampusStops;
 
 public final class CampusMapFragment extends StopScreen {
+    public static final String INITIAL_STOP = "initialStop";
     static final String BOARDING_STOP = "boardingStop";
     static final String DESTINATION_STOP = "destinationStop";
 
@@ -27,8 +29,10 @@ public final class CampusMapFragment extends StopScreen {
     @Override public void onViewCreated(@NonNull View root, Bundle state) {
         Bundle stops = getArguments();
         if (stops != null) {
-            boardingStop = stops.getString(BOARDING_STOP);
-            destinationStop = stops.getString(DESTINATION_STOP);
+            String initial = CampusStops.canonicalName(stops.getString(INITIAL_STOP));
+            if (BuggySchedule.STOPS.contains(initial)) stop = initial;
+            boardingStop = CampusStops.canonicalName(stops.getString(BOARDING_STOP));
+            destinationStop = CampusStops.canonicalName(stops.getString(DESTINATION_STOP));
             if (BuggySchedule.STOPS.contains(boardingStop) && BuggySchedule.STOPS.contains(destinationStop)) {
                 stop = boardingStop;
                 TextView journey = root.findViewById(R.id.m3_map_journey);
@@ -36,7 +40,7 @@ public final class CampusMapFragment extends StopScreen {
                 journey.setVisibility(View.VISIBLE);
             }
         }
-        if (state != null) stop = state.getString("stop", stop);
+        if (state != null) stop = CampusStops.canonicalName(state.getString("stop", stop));
         bindBack(root);
         WebView plan = root.findViewById(R.id.m3_plan);
         plan.getSettings().setBuiltInZoomControls(true);

@@ -28,7 +28,6 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import java.util.Calendar;
-import java.util.Date;
 import java.util.List;
 
 public class ReminderActivity extends AppCompatActivity {
@@ -36,6 +35,7 @@ public class ReminderActivity extends AppCompatActivity {
     private static final String TRIP = "trip_number";
     private static final String ARRIVAL = "scheduled_time_millis";
     static final String EXTRA_DEMO = "demo_trip";
+    static final String EXTRA_CAMPUS_TIME = "campus_time";
     static final String EXTRA_MINUTES = "minutes_before";
     private static final int NONE = -1;
     private static final int NEW = 0;
@@ -44,6 +44,7 @@ public class ReminderActivity extends AppCompatActivity {
     private String stop;
     private int trip;
     private boolean demo;
+    private boolean campusTime;
     private RadioGroup minutes;
     private LinearLayout rows;
     private int pending = NONE;
@@ -73,6 +74,7 @@ public class ReminderActivity extends AppCompatActivity {
             });
     public static Intent forTrip(Context context, String stop, int trip, long arrival) {
         return new Intent(context, ReminderActivity.class)
+                .putExtra(EXTRA_CAMPUS_TIME, true)
                 .putExtra(STOP, stop).putExtra(TRIP, trip).putExtra(ARRIVAL, arrival);
     }
 
@@ -80,15 +82,16 @@ public class ReminderActivity extends AppCompatActivity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.activity_reminder);
-        MemberNavigation.bind(this, false);
         rows = findViewById(R.id.reminderContainer);
         minutes = findViewById(R.id.radioMinutes);
         Intent intent = getIntent();
         stop = intent.getStringExtra(STOP);
+        MemberNavigation.bind(this, View.NO_ID, stop);
         trip = intent.getIntExtra(TRIP, 0);
         long arrival = intent.getLongExtra(ARRIVAL, 0);
         boolean hasTrip = stop != null && !stop.trim().isEmpty() && trip > 0 && arrival > 0;
         demo = intent.getBooleanExtra(EXTRA_DEMO, false);
+        campusTime = !demo && intent.getBooleanExtra(EXTRA_CAMPUS_TIME, false);
         if (state != null) {
             arrival = state.getLong(ARRIVAL, arrival);
             pending = state.getInt("pending", NONE);
@@ -142,20 +145,13 @@ public class ReminderActivity extends AppCompatActivity {
         return minutes.getCheckedRadioButtonId() == R.id.rb10 ? 10 : 5;
     }
 
-    private String time(long millis) {
-        return DateFormat.getTimeFormat(this).format(new Date(millis));
-    }
-
-    private String date(long millis) {
-        return DateFormat.getMediumDateFormat(this).format(new Date(millis));
-    }
-
     private void showTrip() {
         long arrival = selected.getTimeInMillis();
         ((TextView) findViewById(R.id.tvSelectedTrip)).setText(stop);
-        ((TextView) findViewById(R.id.tvTime)).setText(time(arrival));
+        ((TextView) findViewById(R.id.tvTime)).setText(ReminderTimes.time(this, arrival, campusTime));
         ((TextView) findViewById(R.id.tvDate)).setText(getString(
-                demo ? R.string.reminder_demo_trip : R.string.reminder_trip, trip, date(arrival)));
+                demo ? R.string.reminder_demo_trip : R.string.reminder_trip, trip,
+                ReminderTimes.date(this, arrival, campusTime)));
     }
 
     private void pickDate() {
@@ -183,6 +179,7 @@ public class ReminderActivity extends AppCompatActivity {
         item.scheduledAtMillis = selected.getTimeInMillis();
         item.minutesBefore = offset();
         item.demo = demo;
+        item.campusTime = campusTime;
         return item;
     }
 
@@ -261,9 +258,11 @@ public class ReminderActivity extends AppCompatActivity {
             ReminderItem.Status status = item.status(now, exact, notifications);
             View row = getLayoutInflater().inflate(R.layout.item_reminder, rows, false);
             row.setTag(item.id);
-            String title = getString(R.string.reminder_row_title, item.stopName, time(item.scheduledAtMillis));
+            String title = getString(R.string.reminder_row_title, item.stopName,
+                    ReminderTimes.time(this, item.scheduledAtMillis, item.campusTime));
             String details = getResources().getQuantityString(R.plurals.reminder_row_details,
-                    item.minutesBefore, item.minutesBefore, date(item.scheduledAtMillis));
+                    item.minutesBefore, item.minutesBefore,
+                    ReminderTimes.date(this, item.scheduledAtMillis, item.campusTime));
             if (item.demo) details = getString(R.string.reminder_demo_details, details);
             ((TextView) row.findViewById(R.id.reminderTitle)).setText(title);
             ((TextView) row.findViewById(R.id.reminderDetails)).setText(details);

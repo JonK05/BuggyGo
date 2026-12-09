@@ -8,6 +8,6 @@ public final class FavouriteStopsActivity extends AppCompatActivity {
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_favourite_stops);
-        MemberNavigation.bind(this, true);
+        MemberNavigation.bind(this, R.id.nav_favourites, null);
     }
 }

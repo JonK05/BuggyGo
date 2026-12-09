@@ -2,16 +2,20 @@ package com.example.buggygo.member3;
 
 import android.os.Bundle;
 import android.util.Log;
-import com.example.buggygo.database.BuggyDatabase;
-import com.example.buggygo.database.BuggyTripDao;
-import com.example.buggygo.database.DatabaseSeeder;
-import java.time.format.TextStyle;
 import android.view.View;
 import android.widget.TextView;
+
 import androidx.annotation.NonNull;
+
 import com.example.buggygo.R;
+import com.example.buggygo.database.BuggyDatabase;
+import com.example.buggygo.database.BuggyTripDao;
+import com.example.buggygo.database.CampusStops;
+
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.TextStyle;
 import java.util.Locale;
 
 public final class JourneyPlannerFragment extends StopScreen {
@@ -26,6 +30,7 @@ public final class JourneyPlannerFragment extends StopScreen {
     }
 
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH);
+    Clock clock = Clock.systemUTC();
     private int searchVersion;
     private String from = BuggySchedule.STOPS.get(0);
     private String to = BuggySchedule.STOPS.get(1);
@@ -39,18 +44,17 @@ public final class JourneyPlannerFragment extends StopScreen {
 
     @Override public void onViewCreated(@NonNull View view, Bundle state) {
         if (state != null) {
-            from = state.getString("from", from);
-            to = state.getString("to", to);
+            from = CampusStops.canonicalName(state.getString("from", from));
+            to = CampusStops.canonicalName(state.getString("to", to));
             String savedTime = state.getString("searchTime");
             if (savedTime != null) searchTime = LocalDateTime.parse(savedTime);
         }
         bindBack(view);
         view.findViewById(R.id.m3_view_map).setOnClickListener(v -> showJourneyOnMap());
         view.findViewById(R.id.m3_swap).setOnClickListener(v -> setStops(to, from));
-        view.findViewById(R.id.m3_find).setOnClickListener(v ->
-                findJourney(LocalDateTime.now(BuggySchedule.CAMPUS_ZONE)));
+        view.findViewById(R.id.m3_find).setOnClickListener(v -> findJourney(campusNow()));
         view.findViewById(R.id.m3_reminder).setOnClickListener(v -> {
-            searchTime = LocalDateTime.now(BuggySchedule.CAMPUS_ZONE);
+            searchTime = campusNow();
             refresh(suggestion);
         });
         bindSelectors();
@@ -59,6 +63,10 @@ public final class JourneyPlannerFragment extends StopScreen {
     @Override public void onResume() {
         super.onResume();
         refresh();
+    }
+
+    private LocalDateTime campusNow() {
+        return LocalDateTime.ofInstant(clock.instant(), BuggySchedule.CAMPUS_ZONE);
     }
 
     void findJourney(LocalDateTime campusTime) {
@@ -126,8 +134,8 @@ public final class JourneyPlannerFragment extends StopScreen {
         String destination = to;
         database.getQueryExecutor().execute(() -> {
             try {
+                database.ensureTimetable();
                 BuggyTripDao dao = database.buggyTripDao();
-                database.runInTransaction(() -> DatabaseSeeder.seedIfEmpty(dao));
                 String day = time.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
                 int[][] times = BuggySchedule.toTripTimes(dao.getTripsForDay(day));
                 BuggySchedule.Journey result = BuggySchedule.next(boarding, destination, time, times);
@@ -138,7 +146,9 @@ public final class JourneyPlannerFragment extends StopScreen {
                     showResult(root, result == null ? R.string.m3_none : 0, rain);
                     if (result != null && reminderJourney != null && isResumed()) {
                         ReminderHost target = host(ReminderHost.class);
-                        if (result.trip != reminderJourney.trip || !result.date.equals(reminderJourney.date))
+                        if (result.trip != reminderJourney.trip || !result.date.equals(reminderJourney.date)
+                                || !result.boarding.equals(reminderJourney.boarding)
+                                || !result.arrival.equals(reminderJourney.arrival))
                             showResult(root, R.string.m3_change, rain);
                         else if (target != null) target.openReminder(result);
                     }

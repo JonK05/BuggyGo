@@ -6,6 +6,8 @@ import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.IdRes;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -16,7 +18,7 @@ import androidx.core.view.WindowInsetsControllerCompat;
 final class MemberNavigation {
     private MemberNavigation() {}
 
-    static void bind(AppCompatActivity activity, boolean onFavourites) {
+    static void bind(AppCompatActivity activity, @IdRes int selectedTab, @Nullable String mapStop) {
         View content = activity.findViewById(android.R.id.content);
         View bar = activity.findViewById(R.id.memberBottomNav);
         WindowCompat.setDecorFitsSystemWindows(activity.getWindow(), false);
@@ -34,14 +36,11 @@ final class MemberNavigation {
         });
         ViewCompat.requestApplyInsets(content);
 
-        TextView favourites = bar.findViewById(R.id.nav_favourites);
-        favourites.setSelected(onFavourites);
-        if (onFavourites) {
-            favourites.setTypeface(favourites.getTypeface(), Typeface.BOLD);
-        } else {
-            favourites.setOnClickListener(v ->
-                    activity.startActivity(new Intent(activity, FavouriteStopsActivity.class)));
-        }
+        bindTab(bar.findViewById(R.id.nav_favourites), selectedTab, v ->
+                activity.startActivity(new Intent(activity, FavouriteStopsActivity.class)
+                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP)));
+        bindTab(bar.findViewById(R.id.nav_map), selectedTab, v ->
+                activity.startActivity(CampusMapActivity.forStop(activity, mapStop)));
 
         bar.findViewById(R.id.nav_home).setOnClickListener(v -> {
             activity.startActivity(new Intent(activity, MainActivity.class)
@@ -49,12 +48,16 @@ final class MemberNavigation {
             activity.finish();
         });
 
-        // Keep these destinations visible until the team supplies their screens.
-        for (int id : new int[]{R.id.nav_timetable, R.id.nav_map}) {
-            TextView tab = bar.findViewById(id);
-            tab.setOnClickListener(v -> Toast.makeText(activity,
-                    activity.getString(R.string.member_unavailable, tab.getText()),
-                    Toast.LENGTH_SHORT).show());
-        }
+        TextView timetable = bar.findViewById(R.id.nav_timetable);
+        timetable.setOnClickListener(v -> Toast.makeText(activity,
+                activity.getString(R.string.member_unavailable, timetable.getText()),
+                Toast.LENGTH_SHORT).show());
+    }
+
+    private static void bindTab(TextView tab, int selectedTab, View.OnClickListener open) {
+        boolean selected = tab.getId() == selectedTab;
+        tab.setSelected(selected);
+        if (selected) tab.setTypeface(tab.getTypeface(), Typeface.BOLD);
+        else tab.setOnClickListener(open);
     }
 }

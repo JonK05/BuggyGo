@@ -15,6 +15,9 @@ public interface BuggyTripDao {
     @Query("SELECT DISTINCT stopName FROM buggy_trips ORDER BY stopName")
     List<String> getAllStops();
 
+    @Query("SELECT * FROM buggy_trips")
+    List<BuggyTrip> getAllTrips();
+
     @Query("SELECT * FROM buggy_trips " +
             "WHERE stopName = :stop AND operatingDay = :day " +
             "AND ((:morning = 1 AND hour < 12) OR (:morning = 0 AND hour >= 12)) " +

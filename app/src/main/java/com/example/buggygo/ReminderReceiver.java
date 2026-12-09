@@ -11,10 +11,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
-import android.text.format.DateFormat;
 import android.util.Log;
-
-import java.util.Date;
 
 public class ReminderReceiver extends BroadcastReceiver {
     static final String CHANNEL_ID = "buggygo_departure_reminders";
@@ -31,6 +28,7 @@ public class ReminderReceiver extends BroadcastReceiver {
     static Intent openIntent(Context context, ReminderItem item) {
         return ReminderActivity.forTrip(context, item.stopName, item.tripNumber, item.scheduledAtMillis)
                 .putExtra(ReminderActivity.EXTRA_DEMO, item.demo)
+                .putExtra(ReminderActivity.EXTRA_CAMPUS_TIME, item.campusTime)
                 .putExtra(ReminderActivity.EXTRA_MINUTES, item.minutesBefore)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
     }
@@ -60,7 +58,8 @@ public class ReminderReceiver extends BroadcastReceiver {
         if (!notificationsAllowed(context)) return false;
         PendingIntent open = PendingIntent.getActivity(context, item.id, openIntent(context, item),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        String time = DateFormat.getTimeFormat(context).format(new Date(item.scheduledAtMillis));
+        String time = ReminderTimes.time(context, item.scheduledAtMillis, item.campusTime);
+        if (item.campusTime) time = context.getString(R.string.reminder_campus_time, time);
         String message = context.getString(R.string.reminder_message, item.tripNumber, item.stopName, time);
         Notification notification = new Notification.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notifications)

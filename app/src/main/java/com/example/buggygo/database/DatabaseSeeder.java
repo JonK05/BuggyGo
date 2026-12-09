@@ -6,11 +6,7 @@ import java.util.List;
 /** Seeds the exact Buggy 1 timetable supplied by UTAR, effective 12 Oct–31 Dec 2026. */
 public final class DatabaseSeeder {
     private static final String[] DAYS = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday"};
-    private static final String[] STOPS = {
-            "Block B", "Block D", "East Gate", "Block F", "Block L", "Block N", "Sport Complex Car Park"
-    };
-
-    // Rows are Trip 1–21; columns follow STOPS. A null cell means no service at that stop.
+    // Rows are Trip 1–21; columns follow CampusStops.ROUTE_ORDER. Null means no service.
     private static final String[][] TIMES = {
             {null, null, "07:30", "07:32", null, "07:36", null},
             {null, null, "07:40", null, null, null, null},
@@ -44,11 +40,11 @@ public final class DatabaseSeeder {
             for (int trip = 0; trip < TIMES.length; trip++) {
                 // Official note: Trips 12–14 do not operate on Fridays.
                 if ("Friday".equals(day) && trip >= 11 && trip <= 13) continue;
-                for (int stop = 0; stop < STOPS.length; stop++) {
+                for (int stop = 0; stop < CampusStops.ROUTE_ORDER.size(); stop++) {
                     String value = TIMES[trip][stop];
                     if (value == null) continue;
                     String[] parts = value.split(":");
-                    trips.add(new BuggyTrip(STOPS[stop], day, trip + 1,
+                    trips.add(new BuggyTrip(CampusStops.ROUTE_ORDER.get(stop), day, trip + 1,
                             Integer.parseInt(parts[0]), Integer.parseInt(parts[1])));
                 }
             }

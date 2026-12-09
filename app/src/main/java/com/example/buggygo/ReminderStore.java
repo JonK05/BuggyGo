@@ -50,6 +50,8 @@ public final class ReminderStore {
                     item.enabled = json.getBoolean("enabled");
                     item.delivered = json.optBoolean("delivered");
                     item.demo = json.optBoolean("demo");
+                    // Older records were displayed in the device time zone.
+                    item.campusTime = json.optBoolean("campusTime", false);
                     item.scheduleFailed = json.optBoolean("scheduleFailed");
                     item.deliveryBlocked = json.optBoolean("deliveryBlocked");
                     items.add(item);
@@ -97,6 +99,7 @@ public final class ReminderStore {
                         .put("arrival", item.scheduledAtMillis).put("before", item.minutesBefore)
                         .put("enabled", item.enabled).put("delivered", item.delivered)
                         .put("demo", item.demo).put("scheduleFailed", item.scheduleFailed)
+                        .put("campusTime", item.campusTime)
                         .put("deliveryBlocked", item.deliveryBlocked);
                 array.put(index, json);
             }

@@ -1,5 +1,7 @@
 package com.example.buggygo;
 
+import com.example.buggygo.database.CampusStops;
+
 public final class ReminderItem {
     public int id;
     public String stopName;
@@ -10,6 +12,7 @@ public final class ReminderItem {
     public boolean enabled;
     public boolean delivered;
     public boolean demo;
+    public boolean campusTime;
     public boolean scheduleFailed;
     public boolean deliveryBlocked;
 
@@ -25,7 +28,7 @@ public final class ReminderItem {
 
     boolean matches(ReminderItem other) {
         return demo == other.demo && tripNumber == other.tripNumber
-                && stopName.equals(other.stopName)
+                && CampusStops.canonicalName(stopName).equals(CampusStops.canonicalName(other.stopName))
                 && scheduledAtMillis / 60_000L == other.scheduledAtMillis / 60_000L
                 && minutesBefore == other.minutesBefore;
     }

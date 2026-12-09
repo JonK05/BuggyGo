@@ -4,6 +4,9 @@
     <string name="favourite_back">Back</string>
     <string name="favourite_heading">Your saved buggy stops</string>
     <string name="favourite_add">+ Add Stop</string>
+    <string name="favourite_loading">Loading stops…</string>
+    <string name="favourite_load_error">Could not load stops from the timetable. Your saved favourites are still available.</string>
+    <string name="favourite_retry">Retry loading stops</string>
     <string name="favourite_empty">No favourite stops yet</string>
     <string name="favourite_empty_hint">Add a stop to save it for later.</string>
     <string name="favourite_description">Saved pickup point</string>
